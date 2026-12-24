@@ -1,0 +1,6 @@
+export { AtlasMap } from './AtlasMap.tsx'
+export { regionParts } from './geo.ts'
+export { cityLabel, cityOrdinals, regionName } from './names.ts'
+export { prepareMapLanguage } from './language.ts'
+export type * from '../../shared/map.ts'
+export type { Point, Region } from '../../shared/model.ts'

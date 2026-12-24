@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<!-- 32px까지 쓰는 단순한 판. 해안선·격자·광택·사진을 빼고 지구, 길, 핀만 남겼다. 핀은 16px에서 화소에 맞게 짝수 자리에 둔다. -->
+<defs>
+<radialGradient id="s" cx=".3" cy=".25" r=".9"><stop stop-color="#6f7bf2"/><stop offset=".5" stop-color="#3a41b8"/><stop offset="1" stop-color="#1b2276"/></radialGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffdd86"/><stop offset="1" stop-color="#ffb03c"/></linearGradient>
+<clipPath id="c"><circle cx="14" cy="18" r="13"/></clipPath>
+<path id="p" d="M22 24C20.6 20.2 13 17 13 10A9 9 0 1 1 31 10C31 17 23.4 20.2 22 24Z"/>
+</defs>
+<circle id="globe" cx="14" cy="18" r="13" fill="url(#s)" stroke="#86aaff" stroke-width="2"/>
+<g clip-path="url(#c)"><use href="#p" fill="none" stroke="#1b2276" stroke-width="3.2"/></g>
+<path d="M4 23C8 16.5 13 29 21 24.2" fill="none" stroke="#ffc84f" stroke-width="3" stroke-linecap="round"/>
+<use href="#p" fill="url(#g)"/>
+<circle cx="22" cy="10" r="4" fill="#2a2f96"/>
+</svg>

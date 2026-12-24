@@ -1,0 +1,55 @@
+/* 글꼴은 로컬 파일만 쓴다(오프라인). 라이선스: assets/ui/NOTICE.md */
+@font-face { font-family: 'Pretendard Variable'; src: url('../../assets/ui/PretendardVariable.woff2') format('woff2-variations'); font-weight: 45 920; font-display: swap; }
+@font-face { font-family: 'Orbit'; src: url('../../assets/ui/Orbit-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+:root {
+  --font: 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif;
+  --display: 'Orbit', var(--font);
+  --t-caption: 12px; --t-body: 14px; --t-lead: 16px; --t-place: 23px; --t-title: 38px;
+  --r-card: 42px; --r-photo: 28px; --r-pill: 999px;
+  --edge-gap: 40px; --card-w: 316px;
+  /* 유리 투명도 0~100. app/preferences.ts가 루트에 쓴다. 80이 토큰에 적힌 알파 그대로의 모습 */
+  --glass-transparency: 80;
+  --fast: 160ms; --panel: 320ms;
+  --spring: linear(0, .009 6%, .06 13%, .19 22%, .42 32%, .67 42%, .88 52%, 1.0 61%, 1.026 69%, 1.02 78%, 1.005 90%, 1);
+}
+:root, [data-theme=dark] {
+  color-scheme: dark; --lens: rgb(var(--lens-c) / var(--lens-a));
+  --ink: #f1f2ff; --ink-2: #b9bfeb; --focus: #ffd98a; --warn: #ffb469; --fill: #f1f2ff; --on-fill: #17174a;
+  --sea: radial-gradient(80% 70% at 76% 16%, #2b2a7a 0, transparent 70%), radial-gradient(80% 90% at 8% 96%, #0f3a70 0, transparent 70%), #131b52;
+  --g-tint: 34 34 92; --g-a: .20; --g-a-text: .56; --g-blur: .7px; --g-blur-text: 8px; --g-sat: 1.45;
+  --rim-a: #eef0ff; --rim-b: #55c4ff; --rim-n: rgb(190 200 255 / .20); --edge: rgb(4 5 30 / .55);
+  --shadow: 0 1px 2px rgb(3 4 26 / .5), 0 18px 44px -8px rgb(3 4 26 / .7);
+  --inner: inset 0 7px 14px -9px rgb(230 234 255 / .75), inset 0 -10px 18px -10px rgb(70 170 255 / .6), inset 0 0 16px rgb(150 160 255 / .13);
+  --lens-c: 180 190 255; --lens-a: .16; --scrim: 15 17 58;
+}
+[data-theme=light] {
+  color-scheme: light;
+  --ink: #0d2b3c; --ink-2: #33566a; --focus: #0b56d6; --warn: #b4460b; --fill: #0d2b3c; --on-fill: #ffffff;
+  --sea: radial-gradient(90% 80% at 72% 18%, #a4e2e0 0, transparent 70%), radial-gradient(80% 90% at 12% 92%, #6fb3d6 0, transparent 70%), #86cbd9;
+  --g-tint: 255 255 255; --g-a: .17; --g-a-text: .60; --g-blur: .7px; --g-blur-text: 7px; --g-sat: 1.25;
+  --rim-a: #fff; --rim-b: #4cc9f5; --rim-n: rgb(255 255 255 / .28); --edge: rgb(13 60 84 / .16);
+  --shadow: 0 1px 2px rgb(8 56 82 / .16), 0 14px 34px -8px rgb(8 56 82 / .30);
+  --inner: inset 0 7px 12px -8px rgb(255 255 255 / .95), inset 0 -10px 16px -10px rgb(60 180 235 / .55), inset 0 0 14px rgb(255 255 255 / .28);
+  --lens-c: 255 255 255; --lens-a: .34; --scrim: 206 238 241;
+}
+/* 일본어와 간체 중국어는 이 PC의 글꼴로 쓴다(번들에 없다). Pretendard와 Orbit에도 한자가 일부 있어 섞이지 않도록 앞에 둔다. */
+:lang(ja) { --font: 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Hiragino Sans', 'Noto Sans CJK JP', sans-serif; --display: var(--font); }
+:lang(zh) { --font: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif; --display: var(--font); }
+/* Orbit의 로마자 N·n은 П·п처럼 읽힌다. 로마자로 쓰는 언어의 제목은 본문 글꼴로 쓴다. */
+:root:is(:lang(en), :lang(fr), :lang(es)) { --display: var(--font); }
+@media (max-width: 1440px), (max-height: 860px) { :root { --edge-gap: 24px; --card-w: 268px; --t-title: 32px; } }
+
+* { box-sizing: border-box; margin: 0; }
+html, body, #root { height: 100%; overflow: hidden; }
+body { font: 500 var(--t-body)/1.5 var(--font); color: var(--ink); background: var(--sea); overflow-wrap: anywhere; }
+/* 어절을 지키는 줄바꿈과 좁힌 자간·어간은 한국어 글꼴에 맞춘 것이다. 다른 언어는 제 규칙대로 끊고 제 간격으로 쓴다. 여권 도장과 큰 공항 코드의 자간은 그대로 둔다. */
+:lang(ko) body { word-break: keep-all; }
+/* 일본어는 말마디에서 줄을 바꾼다 */
+:lang(ja) body { word-break: auto-phrase; }
+:root:not(:lang(ko)) :not(.ps-ink *, .x-pass-top b, .k-near b) { letter-spacing: 0 !important; word-spacing: 0 !important; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; border-radius: var(--r-pill); }
+button:disabled { cursor: default; }
+svg.lucide { width: 20px; height: 20px; stroke-width: 1.9; display: block; flex: none; }
+:focus-visible { outline: 2.5px solid var(--focus); outline-offset: 3px; }
+[data-motion=reduce] *, [data-motion=reduce] ::before, [data-motion=reduce] ::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }

@@ -1,0 +1,36 @@
+import { plural, type Words } from '../../../i18n/index.ts'
+import type { ko } from './ko.ts'
+
+export default {
+  'rp.title':'Retrace',
+  'rp.photoOf':({name})=>`Photo of ${name}`,
+  'rp.passed':', passed through',
+  'rp.photoFailed':'The photo couldn’t be loaded.',
+  'rp.noPosition':'location unknown',
+  'rp.playerOf':({title})=>`Retracing ${title}`,
+  'rp.linked':({km})=>`${km} between places`,
+  'rp.linkedHint':'Total straight-line distance between places with a known location',
+  'rp.again':'Watch again',
+  'rp.back':'Back',
+  'rp.controls':'Playback controls',
+  'rp.previous':'Previous scene',
+  'rp.next':'Next scene',
+  'rp.pause':'Pause',
+  'rp.play':'Play',
+  'rp.place':({n,at})=>`${at} of ${n} ${plural('en',n,{one:'place',other:'places'})}`,
+  'rp.end':'End',
+  'rp.start':'Start',
+  'rp.speed':({speed})=>`Speed ${speed}×, press to change`,
+  'rp.leave':'Leave playback',
+  'rp.leaveTitle':'Leave (Esc)',
+  'rp.noRoute':'Nothing to retrace yet',
+  'rp.noYear':({year})=>`No entries for ${year}`,
+  'rp.noTrip':'Trip not found',
+  'rp.noRouteMeta':'Add entries for places you’ve been to see them again in the order you visited.',
+  'rp.year':({year})=>`${year}`,
+  'rp.trips':({n})=>`${n} ${plural('en',n,{one:'trip',other:'trips'})}`,
+  'rp.regions':({n})=>`${n} ${plural('en',n,{one:'country or region',other:'countries and regions'})}`,
+  'rp.onlyPassed':'A year of places passed through only',
+  'rp.places':({n})=>`${n} ${plural('en',n,{one:'place',other:'places'})}`,
+  'rp.days':({n})=>`${n} ${plural('en',n,{one:'day recorded',other:'days recorded'})}`
+} satisfies Words<typeof ko>

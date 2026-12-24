@@ -1,0 +1,50 @@
+{
+ "alfama": {
+  "hash": "add58b3829266f25e79156abe2adc82c76ca8a4114e6f46387dfd1a9fc8e9779",
+  "bytes": 10796
+ },
+ "coast": {
+  "hash": "895b141c122adc3a3ce09f68c80c4d64c4226dc8298b2903afdfa37773cda64a",
+  "bytes": 8046
+ },
+ "peaks": {
+  "hash": "279c54d688cb877ea7d3c03d5df49cecd93c3957730cfa44406427ccac2b7fa1",
+  "bytes": 9952
+ },
+ "dunes": {
+  "hash": "cada4512b1a8ca237b864e66f53bc28e24a99063300769251f0f309d80e99aa3",
+  "bytes": 7738
+ },
+ "isles": {
+  "hash": "dd3c65044ceaeda1de216f66c7d143b770676c0715bfaaafe5eac314fdb95c11",
+  "bytes": 5902
+ },
+ "spire": {
+  "hash": "9e019b6c8784c2d8bd7d49b1cf3d3c702932143cca225e990c1ba8e936fe082a",
+  "bytes": 5564
+ },
+ "arch": {
+  "hash": "495f8e198b889df15ec862aa501d1c7c891e8ee00130c3bc0ac39d82c0a9f2b2",
+  "bytes": 7230
+ },
+ "night": {
+  "hash": "7b1bba9dfd818e204903339cbfc83e9130b6bc1021dc0b7dbdbcf3d0ebbb1afa",
+  "bytes": 6216
+ },
+ "snow": {
+  "hash": "6d1d08d1cb57a7d28eb8eb0cbee0085fbfe9d91c481915bf6a9e8f004bff6c43",
+  "bytes": 8126
+ },
+ "harbor": {
+  "hash": "1bff198d607a6697d494c8134bf35517187affa2376984cfc13495235c8f7057",
+  "bytes": 6990
+ },
+ "terrace": {
+  "hash": "86d18ceda4e47e10ecde7b6daf6741b98937ec4bed37114f0be78c8e39795d7c",
+  "bytes": 7768
+ },
+ "lantern": {
+  "hash": "0b4168e384da0e0507a58abe495a5b142afc504527f4fefbfead1e4aab4dcbce",
+  "bytes": 13690
+ }
+}

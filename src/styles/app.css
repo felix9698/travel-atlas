@@ -1,0 +1,45 @@
+/* clip: 안쪽을 스크롤해 보이게 하는 명령이 앱 전체를 밀지 못한다 */
+.app { position: relative; height: 100%; overflow: clip; }
+.map { position: absolute; inset: 0; } .map[data-picking] canvas { cursor: crosshair; }
+.map .maplibregl-ctrl-attrib.maplibregl-ctrl { background: rgb(var(--scrim) / .82); border-radius: 8px 0 0 0; font: 500 11px/1.6 var(--font); color: var(--ink-2); } .map .maplibregl-ctrl-attrib a { color: inherit !important; }
+/* 제목과 눈금 뒤의 옅은 물안개. 유리가 아니라서 배경 합성에 영향을 주지 않는다 */
+.veil { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(560px 260px at 60px 60px, rgb(var(--scrim) / .94) 20%, transparent), radial-gradient(620px 74px at 50% calc(100% - 112px), rgb(var(--scrim) / .72) 30%, transparent); }
+.top { anchor-name: --top; position: absolute; z-index: 6; left: 50%; top: 28px; translate: -50% 0; display: flex; gap: 14px; justify-content: center; }
+.tools { position: absolute; z-index: 6; right: var(--edge-gap); top: 28px; display: flex; height: 54px; padding: 0 6px; align-items: center; }
+.app > .dock { position: absolute; z-index: 12; left: 50%; bottom: 18px; margin-left: -220px; }
+.island-host { position: absolute; z-index: 5; left: 50%; top: 96px; translate: -50% 0; width: min(760px, calc(100% - 2 * var(--edge-gap))); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; pointer-events: none; }
+.demo-bar { position: absolute; z-index: 14; left: 50%; top: 0; translate: -50% 0; display: flex; align-items: center; height: 23px; padding-left: 16px; font-size: 12px; font-weight: 700; color: var(--ink); background: rgb(var(--g-tint) / .85); border: 1.3px dashed var(--ink-2); border-top: 0; border-radius: 0 0 14px 14px; }
+.demo-bar button { height: 100%; padding: 0 16px 0 10px; text-decoration: underline; text-underline-offset: 3px; border-radius: 0 0 14px 0; } .demo-bar button:focus-visible { outline-offset: -3px; }
+/* 좁은 창에서는 알림이 제목 옆 남은 자리에 뜬다 */
+@media (max-width: 1240px) { .island-host { left: calc(anchor(--head right, 0px) + 12px); right: var(--edge-gap); width: auto; translate: none; } }
+@media (max-width: 1440px) { .search { width: 320px; flex-basis: 320px; } .top { gap: 10px; } }
+@media (min-width: 1100px) and (max-width: 1440px) { .app:not([data-screen=atlas]) .island-host { translate: -50% 0; left: calc(50% - 60px); width: min(560px, 100% - 860px); } }
+/* 낮은 창의 옆 패널(폭 1100px 미만)에서도 알림이 패널 밑으로 들어가지 않는다 */
+@media (max-height: 600px) and (min-width: 860px) and (max-width: 1099px) { .app:not([data-screen=atlas]) .island-host { left: var(--edge-gap); translate: 0 0; width: calc(100% - 372px - 3 * var(--edge-gap)); } }
+@media (max-width: 1240px) { .search { width: 54px; flex-basis: 54px; } .search > span { padding: 0 17px; } .search em, .search kbd { display: none; } }
+/* 좁은 창에서는 낮밤 단추를 접는다. Ctrl+K에는 있다. */
+@media (max-width: 960px) { .t-night { display: none; } }
+@media (max-width: 760px) { .top { top: 88px; } .island-host { top: 150px; } }
+.app { scrollbar-width: thin; } .app * { scrollbar-width: inherit; scrollbar-color: rgb(from var(--ink-2) r g b / .5) transparent; }
+.drop { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; background: rgb(var(--scrim) / .55); pointer-events: none; } .drop::before { content: ''; position: absolute; inset: 18px; border-radius: 34px; border: 2.5px dashed var(--ink); }
+.drop > .glass { display: grid; justify-items: center; gap: 6px; padding: 30px 46px; border-radius: 40px; --g-a-text: .82; animation: drop var(--panel) var(--spring); } .drop strong { font: 400 25px/1.35 var(--display); letter-spacing: -.04em; word-spacing: -.3em; } .drop .glass > span { color: var(--ink-2); } .drop .glass > span:is(.glass-bg, .glass-rim) { position: absolute; } .drop svg.lucide { width: 38px; height: 38px; }
+/* 낮은 창(1366×768의 150% 배율 등): 카드를 가로로 눕혀 눈금·도크와 겹치지 않게 한다. src/app/layout.ts의 short와 같은 기준 */
+@media (max-height: 600px) {
+  .photo-card { --card-w: 372px; --card-top: 92px; display: grid; grid-template-columns: 128px minmax(0, 1fr); padding: 12px; --r-card: 30px; --r-photo: 20px; }
+  .photo-card .photo, .photo-card .photo figure { height: 100%; min-height: 150px; } .photo-card .photo blockquote { font-size: 16px; padding: 14px; }
+  .photo-card .photo-text { padding: 2px 4px 0 14px; } .photo-card .photo-text p { font-size: 13.5px; } .photo-card .photo-text h2 { margin: 2px 0; }
+  .photo-card .photo-text nav { margin-bottom: -6px; }
+  .time { bottom: 80px; }
+}
+@media (max-height: 600px) and (min-width: 860px) and (max-width: 1099px) {
+  .app .sheet { top: 90px; width: 372px; } .app .sheet header { padding-block: 8px 4px; } .app .sheet footer { padding-block: 8px 12px; }
+  /* 패널이 열리면 도크가 왼쪽으로 비켜 둘 다 눌린다 */
+  .app:not([data-screen=atlas]) > .dock { left: var(--edge-gap); margin-left: 0; }
+}
+/* 재생처럼 지도만 보는 무대(src/app/stage.ts의 chrome). 유리에는 opacity를 쓰지 않는다 */
+.app > .dock, .time, .head { transition: transform var(--panel) var(--spring), left var(--panel) var(--spring), margin-left var(--panel) var(--spring); }
+.app[data-chrome=minimal] :is(.time, .head, .photo-card), .app[data-chrome=minimal] > .dock { visibility: hidden; transition: transform var(--panel), visibility 0s var(--panel); } .app[data-chrome=minimal] :is(.thread, .veil) { visibility: hidden; }
+.app[data-chrome=minimal] :is(.time, .dock) { transform: translateY(180px); } .app[data-chrome=minimal] .head { transform: translateY(-120px); } .app[data-chrome=minimal] .photo-card { transform: translateX(-120%); }
+.broken { display: grid; justify-items: start; gap: 8px; } .broken .pill { margin-top: 6px; }
+.map-dead { display: grid; place-content: center; background: rgb(var(--scrim)); } .app > .glass.broken-box { position: absolute; z-index: 20; left: 50%; top: 50%; translate: -50% -50%; padding: 26px 30px; border-radius: 30px; }
+@media (max-width: 1099px) { .map-dead { place-content: start end; padding: 176px 40px 0 0; } }

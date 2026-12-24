@@ -1,0 +1,36 @@
+import { type Words } from '../../../i18n/index.ts'
+import type { ko } from './ko.ts'
+
+export default {
+  'rp.title':'たどる',
+  'rp.photoOf':({name})=>`${name}の写真`,
+  'rp.passed':'、通過した場所',
+  'rp.photoFailed':'写真を読み込めませんでした。',
+  'rp.noPosition':'位置不明',
+  'rp.playerOf':({title})=>`${title}をたどる`,
+  'rp.linked':({km})=>`直線距離の合計${km}`,
+  'rp.linkedHint':'位置がわかる場所の間の直線距離を合計しました',
+  'rp.again':'もう一度見る',
+  'rp.back':'戻る',
+  'rp.controls':'再生の操作',
+  'rp.previous':'前の場面',
+  'rp.next':'次の場面',
+  'rp.pause':'一時停止',
+  'rp.play':'再生',
+  'rp.place':({n,at})=>`${n}か所中${at}番目`,
+  'rp.end':'終わり',
+  'rp.start':'始まり',
+  'rp.speed':({speed})=>`速度${speed}倍、押すと変更`,
+  'rp.leave':'再生を終了',
+  'rp.leaveTitle':'終了（Esc）',
+  'rp.noRoute':'たどる道のりがまだありません',
+  'rp.noYear':({year})=>`${year}年の記録がありません`,
+  'rp.noTrip':'旅行が見つかりません',
+  'rp.noRouteMeta':'訪れた記録を追加すると、訪問した順にたどれます。',
+  'rp.year':({year})=>`${year}年`,
+  'rp.trips':({n})=>`旅行${n}回`,
+  'rp.regions':({n})=>`${n}の国・地域`,
+  'rp.onlyPassed':'通過した場所だけの年',
+  'rp.places':({n})=>`${n}か所`,
+  'rp.days':({n})=>`記録した日${n}日`
+} satisfies Words<typeof ko>

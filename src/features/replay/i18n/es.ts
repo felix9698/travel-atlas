@@ -1,0 +1,36 @@
+import { plural, type Words } from '../../../i18n/index.ts'
+import type { ko } from './ko.ts'
+
+export default {
+  'rp.title':'Revivir',
+  'rp.photoOf':({name})=>`Foto de ${name}`,
+  'rp.passed':', lugar de paso',
+  'rp.photoFailed':'No se pudo cargar la foto.',
+  'rp.noPosition':'ubicación desconocida',
+  'rp.playerOf':({title})=>`Revivir: ${title}`,
+  'rp.linked':({km})=>`${km} entre lugares`,
+  'rp.linkedHint':'Suma de las distancias en línea recta entre lugares con ubicación',
+  'rp.again':'Volver a ver',
+  'rp.back':'Volver',
+  'rp.controls':'Controles de reproducción',
+  'rp.previous':'Escena anterior',
+  'rp.next':'Escena siguiente',
+  'rp.pause':'Pausar',
+  'rp.play':'Reproducir',
+  'rp.place':({n,at})=>`${at} de ${n} ${plural('es',n,{one:'lugar',other:'lugares'})}`,
+  'rp.end':'Fin',
+  'rp.start':'Inicio',
+  'rp.speed':({speed})=>`Velocidad ${speed}×, pulsa para cambiar`,
+  'rp.leave':'Salir de la reproducción',
+  'rp.leaveTitle':'Salir (Esc)',
+  'rp.noRoute':'Aún no hay nada que revivir',
+  'rp.noYear':({year})=>`No hay entradas de ${year}`,
+  'rp.noTrip':'No se encontró el viaje',
+  'rp.noRouteMeta':'Añade entradas de los lugares visitados para volver a verlos en orden.',
+  'rp.year':({year})=>`${year}`,
+  'rp.trips':({n})=>`${n} ${plural('es',n,{one:'viaje',other:'viajes'})}`,
+  'rp.regions':({n})=>`${n} ${plural('es',n,{one:'país o región',other:'países y regiones'})}`,
+  'rp.onlyPassed':'Un año solo con lugares de paso',
+  'rp.places':({n})=>`${n} ${plural('es',n,{one:'lugar',other:'lugares'})}`,
+  'rp.days':({n})=>`${n} ${plural('es',n,{one:'día registrado',other:'días registrados'})}`
+} satisfies Words<typeof ko>

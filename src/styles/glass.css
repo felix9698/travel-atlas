@@ -1,0 +1,32 @@
+/* 유리: host > .glass-bg(굴절) + .glass-rim(반사) + 선명한 내용. host와 조상에 opacity·filter·mask 금지 */
+.glass { position: relative; border-radius: var(--r-pill); box-shadow: var(--shadow); }
+.glass-bg, .glass-rim { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.glass-bg { backdrop-filter: blur(var(--g-blur)) var(--g-refract,) saturate(var(--g-sat)); background: rgb(var(--g-tint) / var(--g-now)); }
+/* 유리 투명도 T(--glass-transparency). a는 표면마다 다른 원래 알파, f는 T=100의 알파.
+   0~80: 1-(1-a)T/80(80에서 정확히 a가 되게 풀어 적었다) — 0은 불투명, 80은 원래 모습. 80~100: a에서 f로. 조작부와 렌즈는 f=0, 글이 긴 표면은 --g-keep만큼 남긴다.
+   표면의 알파를 바꾸려면 host에 --g-a 또는 --g-a-text만 적는다 */
+.glass-bg { --g-keep: 0;
+  --g-now: calc(var(--g-a) + (1 - var(--g-a)) * (1 - min(var(--glass-transparency), 80) / 80) - var(--g-a) * (1 - var(--g-keep)) * max(var(--glass-transparency) - 80, 0) / 20); }
+.glass.text > .glass-bg { --g-blur: var(--g-blur-text); --g-a: var(--g-a-text); --g-keep: .5; }
+.glass.text.island > .glass-bg { --g-keep: .7; } /* 사진 카드 위에 뜨므로 조금 더 남긴다. 잰 값은 tests/ui/REPORT-I18N-A.md */
+.glass-rim { box-shadow: var(--inner), 0 0 0 .5px var(--edge); }
+/* 이중 반사: Dinggao 01 dirA(-.62,.78)/dirB(.62,-.78) → 좌상단 흰색, 우하단 청색. --la는 포인터 방향 */
+.glass-rim::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.6px;
+  background: conic-gradient(from calc(var(--la, -39deg) - 80deg), var(--rim-n), var(--rim-a) 80deg, var(--rim-n) 160deg, var(--rim-n) 200deg, var(--rim-b) 260deg, var(--rim-n) 320deg, var(--rim-n));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.glass > :not(.glass-bg, .glass-rim, .lens) { position: relative; z-index: 1; }
+.glass:not(.text) > :not(.glass-bg, .glass-rim, .lens) { text-shadow: 0 0 6px rgb(var(--g-tint) / .75), 0 0 2px rgb(var(--g-tint) / .6); }
+/* 80을 넘으면 본문 표면도 글 바로 뒤의 빛무리가 짙어진다. 제 바탕이 있는 것(채운 단추, 사진)에는 두지 않는다.
+   data-clear는 80을 넘을 때만 있다: 투명한 그림자도 그리는 범위를 넓혀 80%의 픽셀을 바꾸기 때문이다 */
+[data-clear] .glass.text > :not(.glass-bg, .glass-rim, .lens) { text-shadow: 0 0 7px rgb(var(--g-tint) / calc(.9 * var(--halo))), 0 0 2px rgb(var(--g-tint) / calc(.85 * var(--halo))); }
+/* 조작부는 유리가 다 비치므로(f=0) 글과 아이콘 둘레만 짙게 한다. filter는 아이콘 자신에게만 건다 */
+[data-clear] .glass { --halo: calc(max(var(--glass-transparency) - 80, 0) / 20); }
+[data-clear] .glass:not(.text) > :not(.glass-bg, .glass-rim, .lens) { text-shadow: 0 0 6px rgb(var(--g-tint) / calc(.75 + .2 * var(--halo))), 0 0 2px rgb(var(--g-tint) / calc(.6 + .35 * var(--halo))), 0 0 4px rgb(var(--g-tint) / calc(.9 * var(--halo))); }
+[data-clear] .glass svg.lucide { filter: drop-shadow(0 0 2px rgb(var(--g-tint) / calc(.95 * var(--halo)))) drop-shadow(0 0 3px rgb(var(--g-tint) / calc(.8 * var(--halo)))); }
+[data-clear] .glass :is(.pill.fill, .photo, .toggle, .pic, .t-hero, .c-trips, .entry-photos, .r-shots, .dock-accent) svg.lucide { filter: none; }
+.glass.text :is(.pill.fill, .photo, .toggle, .pic, .t-hero, .c-trips, .entry-photos, .r-shots, [data-photo]) { text-shadow: none; }
+.lens { position: absolute; pointer-events: none; }
+.lens > .glass-bg { --g-blur: .3px; --g-sat: 1.2; 
+  /* 렌즈색 밑에 유리색을 깐 값. 합친 알파는 위 식과 같고, 0에서도 렌즈 위의 글이 읽힌다 */
+  background: color-mix(in srgb, rgb(var(--lens-c)) calc(100% * var(--lens-a) * (1 - max(var(--glass-transparency) - 80, 0) / 20)), rgb(var(--g-tint) / calc(1 - min(var(--glass-transparency), 80) / 80))); }
+.refract-adaptive.map-moving .glass-bg { backdrop-filter: blur(var(--g-blur)) saturate(var(--g-sat)); }

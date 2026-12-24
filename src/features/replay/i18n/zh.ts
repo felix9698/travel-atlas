@@ -1,0 +1,36 @@
+import { type Words } from '../../../i18n/index.ts'
+import type { ko } from './ko.ts'
+
+export default {
+  'rp.title':'重走旅程',
+  'rp.photoOf':({name})=>`${name}的照片`,
+  'rp.passed':'，途经',
+  'rp.photoFailed':'未能读取照片。',
+  'rp.noPosition':'位置未知',
+  'rp.playerOf':({title})=>`重走：${title}`,
+  'rp.linked':({km})=>`连线距离 ${km}`,
+  'rp.linkedHint':'已知位置的地点之间的直线距离总和',
+  'rp.again':'重新观看',
+  'rp.back':'返回',
+  'rp.controls':'播放控制',
+  'rp.previous':'上一场景',
+  'rp.next':'下一场景',
+  'rp.pause':'暂停',
+  'rp.play':'播放',
+  'rp.place':({n,at})=>`共 ${n} 处，第 ${at} 处`,
+  'rp.end':'结束',
+  'rp.start':'开始',
+  'rp.speed':({speed})=>`速度 ${speed} 倍，按下可更改`,
+  'rp.leave':'退出播放',
+  'rp.leaveTitle':'退出（Esc）',
+  'rp.noRoute':'还没有可重走的旅程',
+  'rp.noYear':({year})=>`没有 ${year} 年的记录`,
+  'rp.noTrip':'找不到该旅行',
+  'rp.noRouteMeta':'添加去过的记录后，即可按到访顺序重新观看。',
+  'rp.year':({year})=>`${year} 年`,
+  'rp.trips':({n})=>`${n} 次旅行`,
+  'rp.regions':({n})=>`${n} 个国家和地区`,
+  'rp.onlyPassed':'这一年只有途经地',
+  'rp.places':({n})=>`${n} 处`,
+  'rp.days':({n})=>`记录了 ${n} 天`
+} satisfies Words<typeof ko>

@@ -1,0 +1,24 @@
+/* 위쪽 단추 묶음의 실제 왼쪽 끝까지만 쓴다. 창이 좁거나 말이 길면 줄을 바꾸고 사진 카드가 그만큼 내려간다 */
+.head { position: absolute; z-index: 4; left: var(--edge-gap); right: calc(anchor(--top left, 0px) + 16px); top: 28px; width: fit-content; anchor-name: --head; overflow-wrap: anywhere; }
+.head h1 { font: 400 var(--t-title)/1.15 var(--display); letter-spacing: -.045em; word-spacing: -.36em; }
+.head p { margin-top: 6px; min-height: 24px; font-size: var(--t-lead); color: var(--ink-2); line-height: 1.5; } .head p > span { display: inline-block; } .head b { color: var(--ink); }
+.head button { font-weight: 700; color: var(--ink); padding: 0 2px; border-radius: 6px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--focus); }
+.head .line { margin-top: 2px; font-size: 13px; }
+.photo-card { position: absolute; z-index: 4; left: var(--edge-gap); --card-top: 192px; top: var(--card-top); top: max(var(--card-top), anchor(--head bottom, 0px) + 10px); }
+.thread { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; visibility: hidden; z-index: 3; }
+.thread.seen { visibility: visible; }
+.thread path { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; } .thread.seen path { stroke-dashoffset: 0; transition: stroke-dashoffset 420ms cubic-bezier(.3, .7, .2, 1); }
+.thread path:nth-of-type(1) { stroke: rgb(var(--g-tint) / .7); stroke-width: 6; } .thread path:nth-of-type(2) { stroke: var(--ink); stroke-width: 1.8; }
+.thread circle { fill: #fff; stroke: var(--y); stroke-width: 2.6; }
+.time { position: absolute; z-index: 4; left: 50%; bottom: 88px; width: min(860px, 100% - 48px); translate: -50% 0; }
+.time .all { position: absolute; right: 0; bottom: -44px; min-height: 32px; font-size: 13px; }
+.empty { position: absolute; z-index: 4; left: 0; right: 0; top: 50%; translate: 0 -54%; text-align: center; pointer-events: none; }
+.empty h2 { font: 400 clamp(26px, 2.6vw, 40px)/1.3 var(--display); letter-spacing: -.045em; word-spacing: -.3em; padding-block: 44px; margin-block: -44px -2px; text-shadow: 0 0 18px rgb(var(--scrim)), 0 0 6px rgb(var(--scrim)); background: radial-gradient(400px 68px at 50% 50%, rgb(var(--scrim) / .86) 25%, transparent); }
+.empty > div { display: flex; justify-content: center; gap: clamp(18px, 2.6vw, 44px); }
+.empty .glass { width: 156px; height: 156px; pointer-events: auto; transition: transform var(--panel) var(--spring); } .empty .glass:nth-child(odd) { margin-top: 34px; } .empty .glass:hover { transform: translateY(-8px) scale(1.05); } .empty .glass:active { transform: scale(.95); }
+.empty .glass > span { display: grid; justify-items: center; gap: 10px; padding: 0 22px; font-size: 15px; font-weight: 700; line-height: 1.35; } .empty svg.lucide { width: 28px; height: 28px; }
+.unreachable { position: absolute; z-index: 4; left: 50%; top: 50%; translate: -50% -60%; width: min(440px, calc(100% - 48px)); padding: 30px 32px 24px; border-radius: 34px; } .unreachable h2 { font: 400 var(--t-place)/1.35 var(--display); letter-spacing: -.04em; word-spacing: -.3em; } .unreachable p { margin-top: 10px; } .unreachable > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; } .unreachable .where { overflow-wrap: anywhere; } .unreachable .where small { display: block; }
+@media (max-width: 1440px), (max-height: 860px) { .photo-card { --card-top: 142px; padding: 14px; --r-card: 36px; --r-photo: 24px; } .photo figure { height: 218px; } .photo blockquote { font-size: 21px; padding: 20px; } .photo-text { padding: 10px 6px 0; } .photo-text p { font-size: 14px; } .time { width: min(700px, 100% - 48px); } }
+@media (max-height: 740px) { .photo figure { height: 176px; } }
+@media (max-width: 1240px) { .time { width: min(560px, 100% - 48px); } }
+@media (max-width: 760px) { .empty > div { flex-wrap: wrap; } .empty .glass { width: 128px; height: 128px; } }

@@ -1,0 +1,28 @@
+# Local data and generated output
+archive/
+dist/
+node_modules/
+.vite/
+coverage/
+*.log
+# Credentials and machine settings
+keys/
+*.dpapi
+.env
+.env.*
+*.env
+.npmrc
+*.pem
+*.pfx
+*.p12
+*.key
+*.crt
+*.cer
+*.der
+*.jks
+credentials*.json
+secrets*.json
+location.json
+*.local
+Thumbs.db
+.DS_Store
