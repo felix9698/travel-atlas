@@ -18,12 +18,13 @@ export type ErrorCode =
 // 출처·라이선스 원문은 번역하지 않는다. 요청 코드와 문구 식별자는 별개다.
 export type MessageParams = {
   // server/location.ts · server/api.ts
+  'location.profileRequired': undefined // 이 컴퓨터의 프로그램 설정을 확인할 수 없어 기록을 열지 않았습니다. 여행 기록 창을 모두 닫고 2분쯤 뒤에 다시 열어 주세요.
   'location.busy': undefined // 자료를 사용 중입니다. 저장을 마치고 대상 폴더를 연 다른 앱을 닫은 뒤 다시 시도해 주세요.
   'location.changed': undefined // 자료 폴더가 바뀌었습니다. 작성 중인 내용을 복사한 뒤 창을 다시 열어 주세요.
   'location.invalid': undefined // 대상 폴더의 위치와 내용을 다시 확인해 주세요.
   'location.copyFailed': undefined // 복사 또는 검증을 마치지 못했습니다. 이전 폴더를 유지합니다. 대상에 일부 파일이 남아 있을 수 있습니다.
   'location.sourceFailed': undefined // 원본을 읽을 수 없거나 복사 중 원본이 바뀌었습니다. 원본과 동기화 상태를 확인하고 다른 빈 폴더에 다시 복사해 주세요.
-  'location.commitFailed': undefined // 복사는 끝났지만 이 PC에 새 위치를 저장하지 못했습니다. 이전 폴더를 계속 사용합니다. 대상에 남은 사본은 열 수 없습니다. 저장 공간과 권한을 확인하고 다른 빈 폴더에 다시 복사해 주세요.
+  'location.commitFailed': undefined // 복사는 끝났지만 이 컴퓨터에 새 위치를 저장하지 못했습니다. 이전 폴더를 계속 사용합니다. 대상에 남은 사본은 열 수 없습니다. 저장 공간과 권한을 확인하고 다른 빈 폴더에 다시 복사해 주세요.
   'location.pickerFailed': undefined // 폴더 선택 창을 열지 못했습니다. 전체 경로를 직접 입력해 주세요.
   // server/api.ts
   'request.postRequired': undefined // POST 요청이 필요합니다.
@@ -58,7 +59,7 @@ export type MessageParams = {
   'source.climate': undefined // Open-Meteo · ERA5 재분석 월평균 가공 · CC BY 4.0
   'source.history': undefined // Open-Meteo · 재분석 추정 · CC BY 4.0
   'provider.responseTimeout': undefined // 공급자 응답 시간이 초과되었습니다.
-  'climate.cacheFailed': undefined // 기후 자료를 이 PC에 저장하지 못했습니다.
+  'climate.cacheFailed': undefined // 기후 자료를 이 컴퓨터에 저장하지 못했습니다.
   'key.missing': undefined // 설정에서 API 키를 연결해 주세요.
   'provider.offline': undefined // 오프라인 모드에서 외부 조회를 사용할 수 없습니다.
   'source.mofa': undefined // 외교부 해외안전여행
@@ -71,9 +72,11 @@ export type MessageParams = {
   'launcher.edgeFailed': {url:string} // Edge 창을 열 수 없습니다. 브라우저에서 {url} 주소를 열어 주세요.
   'launcher.edgeMissing': {url:string} // Microsoft Edge 설치를 확인해 주세요. 앱 주소 {url}
   'launcher.startUnknown': undefined // 기존 서버의 기동 상태를 확인할 수 없습니다. 잠시 후 다시 실행해 주세요.
-  'launcher.incomplete': undefined // 배포 파일 동기화를 확인한 뒤 다시 실행해 주세요.
+  'launcher.incomplete': undefined // 프로그램 파일이 모두 있는지 확인한 뒤 다시 실행해 주세요.
   'launcher.buildMismatch': undefined // 실행 중인 앱과 배포 버전이 다릅니다. 작성 중인 내용을 보존하고 기존 앱을 종료한 뒤 다시 실행해 주세요.
   'launcher.startFailed': undefined // 여행 기록을 열 수 없습니다. 폴더 접근 권한과 Node.js 설치를 확인해 주세요.
+  'launcher.packageFailed': undefined // 여행 기록을 열 수 없습니다. 패키지 파일과 폴더 접근 권한을 확인해 주세요.
+  'launcher.browserFailed': {url:string} // 브라우저 창이 열렸는지 확인하지 못했습니다. Chrome 또는 Edge에서 이 주소를 열어 주세요. {url}
   'launcher.portsBusy': undefined // 여행 기록의 포트 43170~43174가 모두 사용 중입니다. 다른 프로그램을 확인해 주세요.
   // server/io.ts
   'archive.idExists': undefined // 같은 ID의 자료가 이미 있습니다.
@@ -83,7 +86,7 @@ export type MessageParams = {
   'archive.alreadyCreated': undefined // 이미 보관소가 있습니다. 다시 불러와 주세요.
   'request.invalidInput': undefined // 입력값을 확인해 주세요.
   'archive.checkFolder': undefined // 자료 폴더를 확인해 주세요.
-  'archive.checkSync': undefined // 자료 폴더와 Dropbox 동기화 상태를 확인해 주세요.
+  'archive.checkSync': undefined // 자료 폴더와 접근 권한, 동기화 상태를 확인해 주세요.
   'archive.revisionConflict': undefined // 자료가 변경되었습니다. 현재본을 확인해 주세요.
   'file.writeFailed': undefined // 자료를 처리하지 못했습니다. 내용을 유지하고 다시 시도해 주세요.
   'file.noSpace': undefined // 저장 공간을 확인해 주세요.
@@ -135,6 +138,10 @@ export type Result<T> =
     }}
 
 export type Ping = { appId: 'TravelAtlas', archiveId: string, buildId: string, ready: boolean }
+export type Runtime = {
+  platform:'windows'|'macos', distribution:'folder'|'packaged'|'dev',
+  keyStorage:'dpapi'|'session', release:string, buildId:string, dataVersion:typeof import('./version.ts').dataVersion
+}
 export type ArchiveLocation = {
   path: string | null, defaultPath: string, archiveId: string, isDefault: boolean,
   status: 'ready' | 'missing' | 'unavailable', reload?:true

@@ -3,6 +3,9 @@ import type { ServerWords } from '../../i18n/message.ts'
 import { labels, withDefaults } from './defaults.ts'
 
 export default withDefaults({
+  'launcher.packageFailed':'无法打开旅行记录。请检查应用文件和文件夹访问权限。',
+  'launcher.browserFailed':({url})=>`无法确认浏览器窗口是否已打开。请用 Chrome 或 Edge 打开 ${url}。`,
+  'location.profileRequired':'无法确认这台电脑上的应用设置，因此未打开记录。请关闭应用的所有窗口，等待约 2 分钟后重新打开应用。',
   'location.sourceFailed':'无法读取源文件夹，或源数据在复制过程中发生了变化。请检查源文件夹和同步状态，然后重新复制到另一个空文件夹。',
   'location.commitFailed':'复制已完成，但无法在这台电脑上保存新位置。将继续使用原文件夹。目标文件夹中留下的副本无法打开。请检查可用空间和权限，然后重新复制到另一个空文件夹。',
   'location.busy':'数据正在使用中。请先完成保存，关闭其他正在使用目标文件夹的应用，然后重试。',
@@ -37,7 +40,7 @@ export default withDefaults({
   'archive.readOnly':'本文档为只读，请检查数据状态。',
   'archive.currentUnreadable':'无法读取当前保存的版本。',
   'provider.responseTimeout':'服务提供方响应超时。',
-  'climate.cacheFailed':'未能将气候数据保存到此电脑。',
+  'climate.cacheFailed':'未能将气候数据保存到这台电脑上。',
   'key.missing':'请在设置中添加 API 密钥。',
   'provider.offline':'离线模式下无法查询外部服务。',
   'holidays.incomplete':'可能未包含临时公休日和选举日。',
@@ -47,7 +50,7 @@ export default withDefaults({
   'launcher.edgeFailed':({url})=>`无法打开 Edge 窗口，请在浏览器中打开 ${url}。`,
   'launcher.edgeMissing':({url})=>`请检查是否已安装 Microsoft Edge。应用地址为 ${url}。`,
   'launcher.startUnknown':'无法确认现有服务器的启动状态，请稍后重新启动应用。',
-  'launcher.incomplete':'请确认应用文件已同步，再重新启动应用。',
+  'launcher.incomplete':'请确认应用文件完整，再重新启动应用。',
   'launcher.buildMismatch':'正在运行的应用与已部署的版本不一致。请先备份正在编辑的内容，再关闭并重新打开应用。',
   'launcher.startFailed':'无法打开旅行记录，请检查文件夹访问权限以及是否已安装 Node.js。',
   'launcher.portsBusy':'应用的端口 43170 至 43174 均被占用，请检查其他程序。',
@@ -58,7 +61,7 @@ export default withDefaults({
   'archive.alreadyCreated':'档案库已存在，请重新加载。',
   'request.invalidInput':'请检查输入内容。',
   'archive.checkFolder':'请检查数据文件夹。',
-  'archive.checkSync':'请检查数据文件夹和 Dropbox 同步状态。',
+  'archive.checkSync':'请检查数据文件夹、访问权限和同步状态。',
   'archive.revisionConflict':'数据已更改，请查看当前保存的版本。',
   'file.writeFailed':'未能处理数据，请保留已编辑的内容并重试。',
   'file.noSpace':'请检查可用存储空间。',

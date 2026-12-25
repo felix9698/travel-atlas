@@ -14,6 +14,8 @@ import {
   retry, same, serial, temporary, unavailable, version, writeNew, type StaticId
 } from './io.ts'
 import { checkPhoto, checkReferences } from './media.ts'
+import { dataVersion } from '../shared/version.ts'
+import { finderMetadata } from './paths.ts'
 
 export const schemas = {trips:tripSchema,wishes:wishSchema,goals:goalSchema}
 const documents = {trips:documentSchema(tripSchema),wishes:documentSchema(wishSchema),goals:documentSchema(goalSchema)}
@@ -76,6 +78,7 @@ export class Archive {
         continue
       }
       try {
+        if(await finderMetadata(path,name)) continue
         const raw = await read(path)
         if (!raw) continue
         const value = parseJson(raw) as {schemaVersion?:unknown,data?:{id?:unknown}} | null
@@ -83,7 +86,7 @@ export class Archive {
         const id = parsedId.success ? parsedId.data : expected ?? token(name)
         if (expected && expected !== id) issue(expected,'ID_MISMATCH','파일명과 내부 ID가 다릅니다.','archive.idMismatch')
         if (only && only !== id) continue
-        if (value?.schemaVersion !== 1) {
+        if (value?.schemaVersion !== dataVersion) {
           issue(id,value?.schemaVersion === undefined ? 'DAMAGED' : 'UNSUPPORTED_SCHEMA','자료 형식 또는 버전을 확인해 주세요.','archive.unsupportedFormat')
           continue
         }
@@ -229,7 +232,7 @@ export class Archive {
     const updatedAt = now()
     const createdAt = g.current?.doc.createdAt ?? restored?.createdAt ?? files[0]?.doc.createdAt ?? updatedAt
     const rev = 1 + Math.max(restored?.rev ?? 0,...files.map(f=>f.doc.rev))
-    const raw = JSON.stringify({schemaVersion:1,createdAt,updatedAt,rev,data},null,2)+'\n'
+    const raw = JSON.stringify({schemaVersion:dataVersion,createdAt,updatedAt,rev,data},null,2)+'\n'
     const path = join(await directory(this.root,[kind]) ?? unavailable(),id+'.json')
     await atomic(path,raw,async () => {
       await verify()

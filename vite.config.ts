@@ -14,8 +14,8 @@ export default defineConfig(({ command, mode }) => {
     optimizeDeps: { include:['exifr','zod'], entries: ['index.html'] },
     server: {
       host:'127.0.0.1', port, strictPort:true, cors:false,
-      fs: { strict:true, deny:['.env','.env.*','**/*.{crt,pem,dpapi}', '**/{archive,keys,_design,_reference,server}/**'] },
-      watch: { ignored:['**/{archive,_design,_reference,dist}/**'] }
+      fs: { strict:true, deny:['.env','.env.*','**/*.{crt,pem,dpapi}', '**/{archive,keys,_[a-z]*,server}/**'] },
+      watch: { ignored:['**/{archive,_[a-z]*,dist}/**'] }
     },
     plugins: [{
       name: 'travel-local',
@@ -39,7 +39,7 @@ export default defineConfig(({ command, mode }) => {
           let path: string
           try { path = decodeURIComponent(req.url!.split('?')[0]).replaceAll('\\','/') }
           catch { return res.writeHead(400).end() }
-          if (/(?:^|\/)(?:archive|keys|server|_design|_reference|\.\.|\.history|\.trash)(?:\/|$)|\.dpapi$/i.test(path))
+          if (/(?:^|\/)(?:archive|keys|server|_[a-z][^/]*|\.\.|\.history|\.trash)(?:\/|$)|\.dpapi$/i.test(path))
             return res.writeHead(403).end()
           next()
         }))

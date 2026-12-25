@@ -1,4 +1,4 @@
-// 탐색의 계산. 브라우저 API 없이 순수 함수만 둔다(tests/ui/explore.test.ts).
+// 탐색의 계산. 브라우저 API 없이 순수 함수만 둔다.
 import type { Day, FareBase, FareDay, FareQuery, Holiday, HolidayWindow, Money, Offer, Point, Position, Region, SourceMeta, Language} from '../../../shared/index.ts'
 import { identifyHoliday } from '../../../shared/index.ts'
 import { holidayText } from '../../api/i18n/index.ts'

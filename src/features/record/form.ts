@@ -1,4 +1,4 @@
-// 기록 편집의 순수 계산. 브라우저·서버 없이 돈다(tests/ui/record.test.ts).
+// 기록 편집의 순수 계산. 브라우저·서버 없이 돈다.
 // 편집 중인 값은 곧 여행 문서다. 새 기록, 사진 묶음, 초안 복구, "다녀왔어요"가 모두 같은 모양과 같은 저장 길을 쓴다.
 import { tripSchema, type DateValue, type Entry, type ID, type LocalWhen, type Photo, type Place, type Point, type Position, type Trip, type Version } from '../../../shared/index.ts'
 import { dateKey, dateText } from '../../app/derive.ts'
@@ -119,7 +119,7 @@ export function finish(doc:Doc,ids:readonly ID[],nameless:(p:Place)=>string = ()
   if (ids.length) t = {...t,...spanOf(t)}
   return {...t,title:t.title.trim() || titleOf(t),tags:[...new Set(t.tags.map(x=>x.trim()).filter(Boolean))]}
 }
-/** shared/model.ts의 검증 문장 → 사전의 키. 빠진 문장이 없는지 tests/ui/flaw.test.ts가 본다. */
+/** shared/model.ts의 검증 문장 → 사전의 키. */
 export const rules = {
   '시간대를 확인해 주세요.':'rule.zone','일자를 정한 후 시간을 입력하세요.':'rule.dayFirst','내용을 입력해 주세요.':'rule.required','방문·경유 장소가 필요합니다.':'rule.needPlace','글이나 사진이 필요합니다.':'rule.needText',
   '표지 사진을 찾을 수 없습니다.':'rule.coverPhoto','중복 ID입니다.':'rule.sameId','여행에 없는 장소입니다.':'rule.noPlace','여행에 없는 일정입니다.':'rule.noPlan','표지 기록을 찾을 수 없습니다.':'rule.coverEntry'

@@ -1,4 +1,4 @@
-// 같은 자리의 짝 찾기. 순수 함수(tests/ui/compare.test.ts).
+// 같은 자리의 짝 찾기. 순수 함수.
 import type { Moment } from '../../app/derive.ts'
 import { distanceKm } from '../plan/logic.ts'
 import { t } from './i18n/index.ts'

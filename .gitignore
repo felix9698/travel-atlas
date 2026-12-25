@@ -1,6 +1,8 @@
 # Local data and generated output
 archive/
 dist/
+release/
+.new-release-*/
 node_modules/
 .vite/
 coverage/
@@ -23,6 +25,7 @@ keys/
 credentials*.json
 secrets*.json
 location.json
+profile.json
 *.local
 Thumbs.db
 .DS_Store

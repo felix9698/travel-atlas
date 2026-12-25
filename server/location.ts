@@ -1,8 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import fs from 'node:fs/promises'
-import { createServer } from 'node:net'
-import { once } from 'node:events'
+import { reserveLock } from './lock.ts'
+import { pinProfile } from './profile.ts'
+import { containsPath as inside, samePath as same, finderMetadata, macPath } from './paths.ts'
 import { execFile } from 'node:child_process'
 import { basename, dirname, join, parse as parsePath, relative, resolve, sep } from 'node:path'
 import { z } from 'zod'
@@ -33,10 +34,21 @@ function sourceFailed():never {
   throw new Fault(409,'LOCATION_SOURCE_FAILED','원본을 읽을 수 없거나 복사 중 원본이 바뀌었습니다. 원본과 동기화 상태를 확인하고 다른 빈 폴더에 다시 복사해 주세요.','location.sourceFailed')
 }
 function commitFailed():never {
-  throw new Fault(503,'LOCATION_COMMIT_FAILED','복사는 끝났지만 이 PC에 새 위치를 저장하지 못했습니다. 이전 폴더를 계속 사용합니다. 대상에 남은 사본은 열 수 없습니다. 저장 공간과 권한을 확인하고 다른 빈 폴더에 다시 복사해 주세요.','location.commitFailed')
+  throw new Fault(503,'LOCATION_COMMIT_FAILED','복사는 끝났지만 이 컴퓨터에 새 위치를 저장하지 못했습니다. 이전 폴더를 계속 사용합니다. 대상에 남은 사본은 열 수 없습니다. 저장 공간과 권한을 확인하고 다른 빈 폴더에 다시 복사해 주세요.','location.commitFailed')
 }
 
-export function chooseFolder():Promise<{path:string|null}> {
+export async function chooseFolder(os=process.platform,run=execFile):Promise<{path:string|null}> {
+  if(os!=='win32') {
+    const script=['try','return POSIX path of (choose folder)','on error number -128','return ""','end try'].join('\n')
+    return new Promise((accept,fail)=>{
+      run('/usr/bin/osascript',['-e',script],{encoding:'utf8'},(error,text)=>{
+        if(error) return fail(pickerFailed())
+        const path=text.replace(/\n$/,'')
+        if(path && !macPath(path)) return fail(pickerFailed())
+        accept({path:macPath(path)??null})
+      })
+    })
+  }
   const exe=join(process.env.SystemRoot!,'System32','WindowsPowerShell','v1.0','powershell.exe')
   // Only the bundled script is executed. No user text is interpolated into it.
   const script=[
@@ -50,16 +62,18 @@ export function chooseFolder():Promise<{path:string|null}> {
     'if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Write($d.SelectedPath) } } finally { $d.Dispose(); $owner.Dispose() }'
   ].join(';')
   return new Promise((accept,fail)=>{
-    execFile(exe,['-NoProfile','-NonInteractive','-STA','-Command',script],{windowsHide:true,encoding:'utf8'},(error,text)=>{
-      if(error) fail(new Fault(500,'PICKER_FAILED','폴더 선택 창을 열지 못했습니다. 전체 경로를 직접 입력해 주세요.','location.pickerFailed'))
+    run(exe,['-NoProfile','-NonInteractive','-STA','-Command',script],{windowsHide:true,encoding:'utf8'},(error,text)=>{
+      if(error) fail(pickerFailed())
       else accept({path:text||null})
     })
   })
 }
 
-const same=(a:string,b:string)=>a.toLowerCase()===b.toLowerCase()
-const inside=(base:string,path:string)=>same(base,path)||path.toLowerCase().startsWith(base.toLowerCase().replace(/\\$/,'')+sep)
+function pickerFailed() {
+  return new Fault(500,'PICKER_FAILED','폴더 선택 창을 열지 못했습니다. 전체 경로를 직접 입력해 주세요.','location.pickerFailed')
+}
 function fullPath(input:string) {
+  if(process.platform!=='win32') return macPath(input)??reject()
   const path=input.replaceAll('/','\\')
   // Exclude drive-relative paths, device namespaces, ADS and Win32-normalized aliases.
   if(!/^(?:[a-z]:\\|\\\\[^\\]+\\[^\\]+(?:\\|$))/i.test(path) || /^\\\\[?.]\\/i.test(path)) reject()
@@ -76,7 +90,7 @@ async function canonical(path:string,protectedPaths:string[]=[]) {
   // Local drive and \\localhost\X$ can retain different spellings even after
   // realpath. Compare existing directory IDs as well when the host supplies them.
   const protectedDirs=await Promise.all(protectedPaths.map(p=>fs.stat(p,{bigint:true}).catch(()=>undefined)))
-  const pc=process.env.LOCALAPPDATA
+  const pc=process.platform==='win32'?process.env.LOCALAPPDATA:undefined
   const dev=pc&&join(pc,'TravelAtlas','dev')
   // Do not search the machine's real PC state when walking a test sandbox.
   let parent=dev&&inside(dev,path)?dev:pc&&inside(pc,path)?pc:parsePath(path).root
@@ -102,19 +116,20 @@ async function canonical(path:string,protectedPaths:string[]=[]) {
   return {path:resolve(real,relative(parent,path)),parent:real,file:false}
 }
 
-async function reserve(id:string,dev:boolean) {
-  const lock=createServer(socket=>socket.end())
-  lock.listen('\\\\.\\pipe\\TravelAtlas-'+(dev?'dev-':'')+id)
-  try { await once(lock,'listening') }
-  catch (e) { if(fsCode(e)==='EADDRINUSE') busy(); throw e }
-  lock.unref()
-  return ()=>{lock.close()}
+const reserve=(id:string,dev:boolean)=>reserveLock(id,dev,busy)
+
+async function contents(root:string) {
+  const entries=[]
+  for(const entry of await fs.readdir(root,{withFileTypes:true})){
+    if(!await finderMetadata(join(root,entry.name),entry.name)) entries.push(entry)
+  }
+  return entries
 }
 
 // Opening elsewhere follows the same structural test as storage(). Extra
 // files may be Dropbox metadata, interrupted writes or user-owned content.
 async function layout(root:string) {
-  const entries=await fs.readdir(root,{withFileTypes:true})
+  const entries=await contents(root)
   if(!entries.length) return 'empty'
   if(entries.some(e=>same(e.name,incompleteArchive)) ||
      kinds.some(k=>!entries.some(e=>same(e.name,k) && e.isDirectory() && !e.isSymbolicLink()))) return 'foreign'
@@ -129,15 +144,28 @@ async function fingerprint(root:string,copyTo?:string,staged?:ReadonlyMap<string
   const mtimes=new Map<string,number>()
   async function visit(folder:string) {
     await dir(folder)
-    for(const name of (await fs.readdir(folder)).sort()) {
+    const ordered=new Map<string,string>()
+    const folded=new Set<string>()
+    for(const {name} of await contents(folder)){
+      const key=name.normalize('NFC')
+      if(folded.has(key.toLowerCase()) || (process.platform!=='win32' &&
+        (/[<>:"\\|?*\x00-\x1f]|[. ]$/.test(name) || /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\.|$)/i.test(name)))) {
+        if(staged) copyFailed()
+        sourceFailed()
+      }
+      folded.add(key.toLowerCase())
+      ordered.set(key,name)
+    }
+    for(const key of [...ordered.keys()].sort()) {
+      const name=ordered.get(key)!
       if(staged && folder===root && name===incompleteArchive) continue
-      const file=join(folder,name), rel=relative(root,file)
+      const file=join(folder,name), raw=relative(root,file), rel=raw.normalize('NFC')
       const stat=await fs.lstat(file)
       if(stat.isSymbolicLink() || !stat.isDirectory()&&!stat.isFile()) {
         if(staged) copyFailed()
         sourceFailed()
       }
-      const dest=copyTo && join(copyTo,rel)
+      const dest=copyTo && join(copyTo,raw)
       if(stat.isDirectory()) {
         hash.update(JSON.stringify([rel,'dir']))
         if(dest) await fs.mkdir(dest).catch(copyFailed)
@@ -175,7 +203,7 @@ async function fingerprint(root:string,copyTo?:string,staged?:ReadonlyMap<string
 
 async function populate(target:string,token:string,source?:string) {
   await fs.mkdir(target,{recursive:true})
-  if(!same((await canonical(target)).path,target) || (await fs.readdir(target)).length) reject()
+  if(!same((await canonical(target)).path,target) || (await contents(target)).length) reject()
   const marker=join(target,incompleteArchive)
   await writeNew(marker,token)
   if(source) {
@@ -184,7 +212,7 @@ async function populate(target:string,token:string,source?:string) {
     if(before.hash!==(await fingerprint(source)).hash) sourceFailed()
   } else {
     for(const k of kinds) await fs.mkdir(join(target,k))
-    if((await fs.readdir(target)).length!==kinds.length+1) reject()
+    if((await contents(target)).length!==kinds.length+1) reject()
   }
 }
 
@@ -197,12 +225,17 @@ export class Locations {
   binding:Binding
   private raw?:Buffer
   private release?:()=>void
+  private releaseProfile?:()=>void
+  private pinned?:string
+  readonly packaged:boolean
+  profileError?:Fault
 
   // Only the production entry point chooses the actual PC state directory.
   // Vite supplies its own per-mode state root and a strictly bounded default.
-  constructor(program:string,stateRoot:string,devDefault?:string) {
+  constructor(program:string,stateRoot:string,devDefault?:string,packagedDefault?:string) {
+    this.packaged=!!packagedDefault
     this.program=program
-    this.defaultPath=devDefault??join(program,'archive')
+    this.defaultPath=devDefault??packagedDefault??join(program,'archive')
     this.stateRoot=stateRoot
     const id=archiveIdentity(this.defaultPath)
     this.sandbox=devDefault && join(stateRoot,'locations')
@@ -218,7 +251,7 @@ export class Locations {
   private allowed(path:string,selecting:boolean) {
     if(selecting && !this.binding.disabled &&
       (inside(this.binding.archive,path)||inside(path,this.binding.archive))) reject()
-    if(same(this.defaultPath,path)) return
+    if(!this.packaged && same(this.defaultPath,path)) return
     if(this.sandbox) {
       if(!inside(this.sandbox,path)||same(this.sandbox,path)) reject()
     } else if(inside(this.program,path)||inside(this.stateRoot,path)||
@@ -226,7 +259,7 @@ export class Locations {
   }
 
   private async pointer():Promise<{raw?:Buffer,binding:Binding}> {
-    const id=archiveIdentity(this.defaultPath)
+    const id=this.pinned??archiveIdentity(this.defaultPath)
     let raw:Buffer|undefined
     try {
       raw=await read(this.file)
@@ -251,15 +284,42 @@ export class Locations {
   private async checkedLock(binding:Binding,raw?:Buffer) {
     const unlock=await reserve(binding.archiveId,!!this.sandbox)
     try {
-      const after=await this.pointer()
-      if(after.binding.archiveId!==binding.archiveId || after.raw?.toString('hex')!==raw?.toString('hex')) changed()
+      await this.checkPointer(binding,raw)
       return unlock
     } catch(e) {unlock();throw e}
   }
-  async acquire() {
-    this.release=await this.checkedLock(this.binding,this.raw)
+  private async checkPointer(binding:Binding,raw?:Buffer) {
+    const after=await this.pointer()
+    if(after.binding.archiveId!==binding.archiveId || after.raw?.toString('hex')!==raw?.toString('hex')) changed()
   }
-  close() { this.release?.(); this.release=undefined }
+  private async pin(choice?:string) {
+    if(this.sandbox || !this.releaseProfile) return
+    try {
+      const bound=this.binding
+      if(bound.disabled && !await info(join(this.stateRoot,'profile.json'))) throw Error('LOCATION_UNREADABLE')
+      this.pinned=await pinProfile(this.stateRoot,this.packaged?undefined:archiveIdentity(this.defaultPath),
+        bound.configured&&!bound.disabled?basename(bound.profile):undefined,choice)
+      this.binding={...bound,profile:join(this.stateRoot,this.pinned)}
+      this.profileError=undefined
+    } catch {
+      this.profileError=new Fault(503,'ARCHIVE_UNAVAILABLE','이 컴퓨터의 프로그램 설정을 확인할 수 없어 기록을 열지 않았습니다. 여행 기록 창을 모두 닫고 2분쯤 뒤에 다시 열어 주세요.','location.profileRequired')
+    }
+  }
+  async acquire(choice?:string) {
+    this.release=await this.checkedLock(this.binding,this.raw)
+    if(this.sandbox) return
+    try {
+      this.releaseProfile=await reserve('profile-'+archiveIdentity(this.stateRoot),false)
+      await this.checkPointer(this.binding,this.raw)
+      await this.pin(choice)
+    } catch(e) {this.close();throw e}
+  }
+  private releaseArchive() { this.release?.(); this.release=undefined }
+  close() {
+    this.releaseArchive()
+    this.releaseProfile?.()
+    this.releaseProfile=undefined
+  }
 
   async current():Promise<ArchiveLocation> {
     let recovered=false
@@ -269,12 +329,18 @@ export class Locations {
       const {raw,binding}=await this.pointer()
       if(raw && !binding.disabled) {
         const unlock=await this.checkedLock(binding,raw)
-        this.close()
+        this.releaseArchive()
         this.release=unlock
         this.raw=raw
         this.binding=binding
+        await this.pin()
         recovered=true
       }
+    }
+    if(this.profileError) {
+      await this.pin()
+      if(this.profileError) throw this.profileError
+      recovered=true
     }
     const b=this.binding
     let status:ArchiveLocation['status']='ready'
@@ -285,12 +351,28 @@ export class Locations {
       archiveId:b.archiveId,isDefault:!b.disabled&&same(b.archive,this.defaultPath)}
   }
 
+  async initializeDefault() {
+    const b=this.binding
+    if(!this.packaged || b.configured || b.disabled) return storage(b)('init')
+    this.allowed(b.archive,false)
+    const target=await canonical(fullPath(b.archive),[this.program,this.stateRoot])
+    if(target.file || !same(target.path,b.archive)) reject()
+    await storage(b)('init')
+    // A crash here leaves an intact default archive; never initialize it again.
+    const value=Buffer.from(JSON.stringify({version:1,path:b.archive,profileId:basename(b.profile)}))
+    const release=await reserve('pointer-'+archiveIdentity(this.file),false)
+    try {
+      await atomic(this.file,value,async()=>{ if(await info(this.file)) changed() })
+      this.raw=value
+      this.binding={...b,configured:true}
+    } finally { release() }
+  }
   async inspect(input:string|null):Promise<LocationCandidate> {
     let path=input??this.defaultPath
     try {
       path=fullPath(path)
       this.allowed(path,true)
-      const protect=this.sandbox||same(path,this.defaultPath)?[]:[this.program,this.stateRoot]
+      const protect=this.sandbox||!this.packaged&&same(path,this.defaultPath)?[]:[this.program,this.stateRoot]
       if(!this.binding.disabled) protect.push(this.binding.archive)
       let target=await canonical(path,protect)
       if(target.file) return {path,status:'foreign'}
@@ -347,7 +429,7 @@ export class Locations {
         throw e
       }
       this.raw=value
-      this.close()
+      this.releaseArchive()
       this.release=unlock
       this.binding=next
     } catch(e) { unlock(); throw e }

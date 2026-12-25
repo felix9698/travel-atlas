@@ -13,7 +13,7 @@ export function translate<T>(value:T,words:DemoWords):T {
   return copy as T
 }
 const fields = ['title','name','text','note','reason','tags'] as const
-/** 번역해야 할 모든 글: ID → 필드 → 한국어. 빠진 번역을 시험이 찾는다(tests/ui/demo-i18n.test.ts). */
+/** 번역해야 할 모든 글: ID → 필드 → 한국어. 빠진 번역을 시험이 찾는다. */
 export function texts(value:unknown,out:Record<string,Record<string,unknown>> = {}) {
   if (Array.isArray(value)) value.forEach(v=>texts(v,out))
   else if (value && typeof value === 'object' && !(value instanceof Map)) {

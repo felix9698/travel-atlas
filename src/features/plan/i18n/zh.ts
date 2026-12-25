@@ -39,6 +39,8 @@ export default {
   'fail.offline':'离线',
   'fail.offlineMeta':'在设置中关闭离线模式后即可查询。',
   'fail.network':'与此电脑上的程序断开了连接',
+  'fail.network@windows':'与此电脑上的程序断开了连接',
+  'fail.network@macos':'与此 Mac 上的程序断开了连接',
   'fail.provider':'数据服务未能响应',
   'fail.unreadable':'无法读取返回的内容',
   'fail.quote':'请核对所选内容和查询次数',

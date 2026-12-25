@@ -2,7 +2,8 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { join } from 'node:path'
 import { documentSchema, settingsSchema, type Save, type Settings } from '../shared/model.ts'
-import type { KeyInput, KeyState, Provider } from '../shared/api.ts'
+import type { KeyInput, KeyState, Provider, Runtime } from '../shared/api.ts'
+import { dataVersion } from '../shared/version.ts'
 import { atomic, checkBase, digest, dir, directory, invalid, parseJson, read, regular, retry, serial } from './io.ts'
 
 const settingsFile = documentSchema(settingsSchema)
@@ -23,11 +24,12 @@ export function settings(keys:Keys,reduceMotion?:boolean,input?:Save<Settings>) 
   return serial(keys.local,async () => {
     const current = await readSettings(keys.local)
     if (input) checkBase(current,input.base)
-    if (!input && current) return current
+    const session=keys.storage==='session'
+    if (!input && current) return session ? {...current,data:{...current.data,rememberKeys:false}} : current
     const now = new Date().toISOString()
     const doc = settingsFile.parse({
-      schemaVersion:1,rev:(current?.rev ?? 0)+1,createdAt:current?.createdAt ?? now,updatedAt:now,
-      data:input?.data ?? {...defaults,reduceMotion:reduceMotion??defaults.reduceMotion}
+      schemaVersion:dataVersion,rev:(current?.rev ?? 0)+1,createdAt:current?.createdAt ?? now,updatedAt:now,
+      data:{...(input?.data ?? {...defaults,reduceMotion:reduceMotion??defaults.reduceMotion}),...(session?{rememberKeys:false}:{})}
     })
     const bytes = JSON.stringify(doc,null,2)
     // Only an explicit settings read knows the browser's reduced-motion preference.
@@ -67,12 +69,17 @@ async function dpapi(method:'Protect'|'Unprotect',bytes:Buffer) {
 export class Keys {
   local:string
   private memory = new Map<Provider,{key:string,state:KeyState}>()
-  constructor(local:string) { this.local=local }
+  readonly storage:Runtime['keyStorage']
+  constructor(local:string,storage:Runtime['keyStorage']=process.platform==='win32'?'dpapi':'session') {
+    this.local=local
+    this.storage=storage
+  }
   private path(provider:Provider) { return join(this.local,'keys',provider+'.dpapi') }
   private async load(provider:Provider) {
     const saved = this.memory.get(provider)
     if (saved) return saved
     const empty:KeyState = {registered:false,validation:'unchecked',storage:'none'}
+    if(this.storage==='session') return {key:undefined,state:empty}
     const encrypted = await directory(this.local,['keys']) && await read(this.path(provider))
     if (!encrypted) return {key:undefined,state:empty}
     try {
@@ -89,6 +96,7 @@ export class Keys {
   }
   // Called with the settings queue held. A failed unlink must stop the settings commit.
   async forgetSaved() {
+    if(this.storage==='session') return
     if (!await directory(this.local,['keys'])) return
     for (const provider of ['serpapi','travelAlarm'] as const) {
       const path=this.path(provider)
@@ -116,8 +124,13 @@ export class Keys {
   update(provider:Provider,input?:KeyInput) {
     const path = this.path(provider)
     return serial(this.local,async () => {
-      const remember=input?.remember && (await readSettings(this.local))?.data.rememberKeys!==false
       const state:KeyState = {registered:!!input,validation:'unchecked',storage:input?'memory':'none'}
+      if(this.storage==='session') {
+        if(input) this.memory.set(provider,{key:input.key,state})
+        else this.memory.delete(provider)
+        return state
+      }
+      const remember=input?.remember && (await readSettings(this.local))?.data.rememberKeys!==false
       const cache = await directory(this.local,['api',provider])
       if (cache) {
         for (const file of await fs.readdir(cache)) {

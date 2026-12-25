@@ -1,4 +1,4 @@
-// 자료 폴더: 지금 어디에 있는지 보이고 다른 폴더로 바꾼다. 판정은 모두 서버가 하고(tools/README.md 15.3), 화면은 허락된 것만 내놓는다.
+// 자료 폴더: 지금 어디에 있는지 보이고 다른 폴더로 바꾼다. 판정은 모두 서버가 하고, 화면은 허락된 것만 내놓는다.
 // 기록을 열지 못한 때에도 쓴다. 자료 목록(state.data)에 기대지 않는다.
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { FolderCheck, FolderOpen, FolderSearch, FolderSync, FolderX, RefreshCw, TriangleAlert } from 'lucide-react'

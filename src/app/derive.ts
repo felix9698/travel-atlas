@@ -1,4 +1,4 @@
-// 자료에서 화면이 쓰는 모양을 만든다. 브라우저 API 없이 순수 함수만 둔다(tests/ui/logic.test.ts).
+// 자료에서 화면이 쓰는 모양을 만든다. 브라우저 API 없이 순수 함수만 둔다.
 import type { DateValue, Entry, Hash, ID, Place, Point, Trip, Wish } from '../../shared/index.ts'
 import { formatDate, formatRange } from '../i18n/index.ts'
 import { t } from './i18n/index.ts'

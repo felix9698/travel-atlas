@@ -1,9 +1,10 @@
-// 앱 상태의 한 곳. 화면은 useApp(선택 함수)으로 읽고 아래 동작 함수로 바꾼다. 사용법은 README.md.
+// 앱 상태의 한 곳. 화면은 useApp(선택 함수)으로 읽고 아래 동작 함수로 바꾼다.
 import { useSyncExternalStore } from 'react'
+import type { Runtime } from '../../shared/api.ts'
 import type { ErrorCode, Hash, ID, Kind, MessageRef, Point, Result, Settings, Stored, Version } from '../../shared/index.ts'
 import type { Projection, Selection } from '../map/index.ts'
 import { api } from '../api/index.ts'
-import { messageOf, type Wording } from '../i18n/index.ts'
+import { messageOf, showPlatform, type Wording } from '../i18n/index.ts'
 import { t } from './i18n/index.ts'
 import { setReduced } from '../ui/motion.ts'
 import { atlas } from './atlas.ts'
@@ -40,6 +41,8 @@ export type AppError = {code:ErrorCode,message:string,detail?:MessageRef,own?:()
 export type State = {
   view:View, data:Archive|null, loading:boolean, error:AppError|null
   settings:Stored<Settings>|null
+  /** 서버가 알려 준 운영체제·실행 형태·버전. 읽지 못했으면 null이고 일반 문구를 쓴다. */
+  runtime:Runtime|null
   /** 데모 동안만 쓰는 값. 저장하지 않고 나갈 때 버린다. */
   demo:{theme?:Theme,projection?:Projection,locale?:Settings['locale'],glassTransparency?:number}
   /** 자료 폴더가 바뀌었다. 이 창은 다시 열어야 읽고 쓸 수 있다. */
@@ -68,7 +71,7 @@ export type State = {
 }
 const home:View = {mode:'personal',screen:'atlas',params:{},lens:'record',selection:{}}
 let state:State = {
-  view:home,data:null,loading:true,error:null,settings:null,demo:{},online:navigator.onLine,outdated:false,moved:false,risky:false,
+  view:home,data:null,loading:true,error:null,settings:null,runtime:null,demo:{},online:navigator.onLine,outdated:false,moved:false,risky:false,
   notice:null,picking:false,command:false,detail:null,day:localDay(),turn:0,night:false,spot:null,files:null,hushed:false
 }
 const listeners = new Set<()=>void>()
@@ -314,8 +317,16 @@ function today() {
   clearTimeout(midnight)
   midnight = window.setTimeout(today,new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime()-now.getTime()+500)
 }
+/** 서버가 도는 동안 바뀌지 않으므로 한 번만 읽는다. 읽지 못했으면 다음 확인 때 다시 읽는다. */
+let asking:Promise<void>|undefined
+export const readRuntime = () => asking ??= api.runtime().then(got=>{
+  if (!got.ok || !got.data?.platform) { asking = undefined; return }
+  showPlatform(got.data.platform)
+  set({runtime:got.data})
+})
 export async function check() {
   checked = Date.now()
+  void readRuntime()
   today()
   if (state.view.mode === 'personal') first = loadSettings()
   const ping = await api.ping()

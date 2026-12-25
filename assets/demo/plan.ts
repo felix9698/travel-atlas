@@ -1,5 +1,5 @@
 // 계획과 탐색의 데모 자료. 여행, 희망, 목표는 지어낸 것이고 fixed의 값은 실제로 받아 둔 것이다. 운임은 넣지 않는다.
-import type { Climate, Goal, Holiday, Money, PlanItem, Place, Position, Rate, Result, SourceMeta, TravelMode, Trip, Wish } from '../../shared/index.ts'
+import type { Climate, Goal, Money, PlanItem, Place, Position, Rate, Result, SourceMeta, TravelMode, Trip, Wish } from '../../shared/index.ts'
 
 let serial = 0
 const id = () => '00000000-0000-4000-9000-'+(++serial).toString(16).padStart(12,'0')
@@ -56,8 +56,7 @@ const skies:[lng:number,lat:number,zone:string,meanC:number[],rainMm:number[]][]
 ]
 /** 1원에 해당하는 외국 돈. 기준일 2026-12-23 */
 const won1:Record<string,number> = {"ARS":1.2161,"DKK":0.0052243,"EUR":0.00069858,"GEL":0.0019304,"JPY":0.12084,"NOK":0.0074286,"PEN":0.0026061,"TWD":0.024738,"USD":0.00074705,"UZS":9.003}
-/** 예시 여행에 공휴일 표는 포함하지 않는다. */
-const holidays:Record<string,[string,string,Partial<Holiday>?][]> = {}
+// 공휴일은 싣지 않는다: 출처(Nager)에 공개 재배포 허락이 적혀 있지 않다. 데모에서는 조회하지 않았다고 보인다.
 /** 조회 키(plan/data.ts의 useAsk)에 맞는 받아 둔 답. 없으면 undefined */
 export function fixed(key:string):Result<unknown>|undefined {
   const [kind,...rest] = key.split(':'), tail = rest.join(':'), done = <T,>(data:T,meta:SourceMeta):Result<T> => ({ok:true,status:'ok',data,meta})
@@ -69,6 +68,4 @@ export function fixed(key:string):Result<unknown>|undefined {
     const quotes = rest[1].split(',')
     return quotes.every(q=>won1[q]) ? done<Rate[]>(quotes.map(quote=>({base:'KRW',quote,rate:won1[quote],date:'2026-12-23'})),got('Frankfurter','https://frankfurter.dev/',{sourceDate:'2026-12-23'})) : undefined
   }
-  const days = kind === 'holidays' && holidays[tail]
-  return days ? done<Holiday[]>(days.map(([date,name,more])=>({date,name,national:true,subdivisions:[],types:['Public'],...more})),got('Nager Holidays','https://nagerholidays.com/',tail.startsWith('KR') ? {warning:'임시공휴일·선거일은 포함되지 않을 수 있음',warningDetail:{messageId:'holidays.incomplete'}} : {})) : undefined
 }

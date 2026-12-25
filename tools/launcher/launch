@@ -1,0 +1,43 @@
+#!/bin/sh
+umask 077
+unset NODE_OPTIONS NODE_PATH NODE_DEBUG NODE_DEBUG_NATIVE NODE_EXTRA_CA_CERTS NODE_V8_COVERAGE NODE_COMPILE_CACHE NODE_REDIRECT_WARNINGS CDPATH
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+case "$HOME" in /*) ;; *) exit 1 ;; esac
+dir="$HOME/Library/Logs/TravelAtlas"
+log="$dir/launcher.log"
+cpu=unknown
+diagnose() {
+    # Only constant error labels, CPU choices and integer exit codes.
+    (
+        [ ! -L "$dir" ] && /bin/mkdir -p "$dir" || exit 0
+        [ ! -L "$log" ] && [ ! -L "$log.1" ] || exit 0
+        if [ -f "$log" ]; then
+            [ "$(/usr/bin/wc -c < "$log")" -lt 261888 ] || /bin/mv -f "$log" "$log.1" || exit 0
+        fi
+        printf '{"time":"%s","release":"@RELEASE@","build":"@BUILD@","os":"macos","cpu":"%s","stage":"launcher","executable":%s%s}\n' \
+            "$(/bin/date -u +%Y-%m-%dT%H:%M:%SZ)" "$cpu" "$1" "$2" >> "$log"
+    ) 2>/dev/null || :
+}
+fail() {
+    diagnose false ",\"error\":\"$1\",\"exit\":1"
+    exit 1
+}
+case "$0" in /*) self="$0" ;; *) self="$PWD/$0" ;; esac
+bin=$(cd -P "$(/usr/bin/dirname "$self")" && pwd -P) || fail BUNDLE_LAYOUT
+case "$(/usr/bin/uname -m)" in
+    arm64) cpu=arm64 ;;
+    x86_64)
+        if [ "$(/usr/sbin/sysctl -n sysctl.proc_translated 2>/dev/null)" = 1 ]; then
+            cpu=arm64
+        else
+            cpu=x64
+        fi ;;
+    *) fail UNKNOWN_CPU ;;
+esac
+node="$bin/node-$cpu"
+entry="$bin/../Resources/dist/server.mjs"
+[ -f "$node" ] && [ -f "$entry" ] || fail ENOENT
+[ -x "$node" ] && [ -r "$entry" ] || fail EACCES
+diagnose true ""
+exec "$node" "$entry" --packaged --launch

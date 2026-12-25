@@ -2,13 +2,16 @@
 .glass { position: relative; border-radius: var(--r-pill); box-shadow: var(--shadow); }
 .glass-bg, .glass-rim { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
 .glass-bg { backdrop-filter: blur(var(--g-blur)) var(--g-refract,) saturate(var(--g-sat)); background: rgb(var(--g-tint) / var(--g-now)); }
+/* 굴절을 그리지 못하는 브라우저(app/compat.ts): 뒤가 그대로 비쳐 글과 겹치므로 흐림으로 대신한다.
+   흐림마저 그리지 않는 곳(Windows의 WebKit)에서도 읽히게 유리색을 짙게 둔다 */
+:root[data-frosted] { --g-blur: 5px; --g-a: .62; --g-a-text: .84; } :root[data-frosted] .island { --g-a-text: .9; }
 /* 유리 투명도 T(--glass-transparency). a는 표면마다 다른 원래 알파, f는 T=100의 알파.
    0~80: 1-(1-a)T/80(80에서 정확히 a가 되게 풀어 적었다) — 0은 불투명, 80은 원래 모습. 80~100: a에서 f로. 조작부와 렌즈는 f=0, 글이 긴 표면은 --g-keep만큼 남긴다.
    표면의 알파를 바꾸려면 host에 --g-a 또는 --g-a-text만 적는다 */
 .glass-bg { --g-keep: 0;
   --g-now: calc(var(--g-a) + (1 - var(--g-a)) * (1 - min(var(--glass-transparency), 80) / 80) - var(--g-a) * (1 - var(--g-keep)) * max(var(--glass-transparency) - 80, 0) / 20); }
 .glass.text > .glass-bg { --g-blur: var(--g-blur-text); --g-a: var(--g-a-text); --g-keep: .5; }
-.glass.text.island > .glass-bg { --g-keep: .7; } /* 사진 카드 위에 뜨므로 조금 더 남긴다. 잰 값은 tests/ui/REPORT-I18N-A.md */
+.glass.text.island > .glass-bg { --g-keep: .7; } /* 사진 카드 위에 뜨므로 조금 더 남긴다. */
 .glass-rim { box-shadow: var(--inner), 0 0 0 .5px var(--edge); }
 /* 이중 반사: Dinggao 01 dirA(-.62,.78)/dirB(.62,-.78) → 좌상단 흰색, 우하단 청색. --la는 포인터 방향 */
 .glass-rim::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.6px;

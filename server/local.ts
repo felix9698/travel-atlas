@@ -1,11 +1,11 @@
-import { spawn } from 'node:child_process'
+import { spawn, execFile } from 'node:child_process'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { z } from 'zod'
 import {
   draftSchema, hashSchema, idSchema, saveSchema, settingsSchema, versionSchema
 } from '../shared/model.ts'
-import type { Kind, MessageRef, RecoveryIssue, Result } from '../shared/api.ts'
+import type { Kind, MessageRef, RecoveryIssue, Result, Runtime } from '../shared/api.ts'
 import { Archive, schemas } from './archive.ts'
 import { Fault, invalid, missing, storage, type Roots } from './io.ts'
 import { getMedia, receiveMedia } from './media.ts'
@@ -38,17 +38,20 @@ const conflictInput = z.strictObject({
 })
 const keyInput = z.strictObject({key:z.string().trim().min(1).max(8192),remember:z.boolean().default(true)})
 const kindSchema = z.enum(['trips','wishes','goals'])
-function explorer(path:string) {
+export function openFolder(path:string,mac=process.platform!=='win32',run=execFile) {
+  if(mac) return new Promise<void>((done,reject)=>{
+    run('/usr/bin/open',[path],{encoding:'utf8'},error=>error?reject(error):done())
+  })
   return new Promise<void>((done,reject)=>{
     const child = spawn(join(process.env.SystemRoot!,'explorer.exe'),[path],{windowsHide:true,stdio:'ignore'})
     child.on('error',reject)
     child.on('spawn',()=>{child.unref();done()})
   })
 }
-export function localApi(roots:Roots,keys=new Keys(roots.profile??roots.local)) {
+export function localApi(roots:Roots,keys:Keys,platform:Runtime['platform']) {
   const open = storage(roots)
   const store = new Archive(roots.archive)
-  const external = externalApi(roots.local,keys)
+  const external = externalApi(roots.local,keys,platform)
   return async function request(req:IncomingMessage,res:ServerResponse,path:string) {
     const method = req.method
     const parts = path.slice(5).split('/')
@@ -171,7 +174,7 @@ export function localApi(roots:Roots,keys=new Keys(roots.profile??roots.local)) 
       }
       if (a === 'open-archive') {
         if (req.headers['transfer-encoding'] || Number(req.headers['content-length'] ?? 0)) invalid()
-        await explorer(roots.archive)
+        await openFolder(roots.archive,platform==='macos')
         return ok({opened:true})
       }
     }

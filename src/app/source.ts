@@ -1,6 +1,7 @@
 import type { ArchiveIssue, Goal, Hash, ID, Kind, Result, Trip, Variant, Version, Wish } from '../../shared/index.ts'
 import { api, saveDraftAsTrip } from '../api/index.ts'
 import { getPhoto, importPhoto, importPhotos } from '../api/photos.ts'
+import { canEncode } from './compat.ts'
 import { demoArchive, keepDemo } from './demo.ts'
 import { t } from './i18n/index.ts'
 
@@ -67,7 +68,8 @@ const personal:Source = {
     }}
   },
   async photo(hash,variant,visible) {
-    const result = await getPhoto(hash,variant,visible)
+    let result = await getPhoto(hash,variant,visible)
+    if (!result.ok && variant !== 'original' && !canEncode()) result = await getPhoto(hash,'original',visible)
     if (!result.ok) return result
     const url = URL.createObjectURL(result.data)
     return {ok:true,status:'ok',data:{url,release:()=>URL.revokeObjectURL(url)}}

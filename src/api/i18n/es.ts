@@ -3,6 +3,9 @@ import type { ServerWords } from '../../i18n/message.ts'
 import { labels, withDefaults } from './defaults.ts'
 
 export default withDefaults({
+  'launcher.packageFailed':'No se pudo abrir el diario de viaje. Comprueba los archivos de la aplicación y los permisos de la carpeta.',
+  'launcher.browserFailed':({url})=>`No se pudo confirmar que se abriera la ventana del navegador. Abre ${url} en Chrome o Edge.`,
+  'location.profileRequired':'No se pudieron comprobar los ajustes de la aplicación en este equipo, así que no se abrieron tus datos. Cierra todas las ventanas de la aplicación, espera unos 2 minutos y vuelve a abrirla.',
   'location.sourceFailed':'No se pudo leer la carpeta de origen o su contenido cambió durante la copia. Comprueba la carpeta de origen y el estado de la sincronización. Vuelve a copiar los datos en otra carpeta vacía.',
   'location.commitFailed':'La copia terminó, pero no se pudo guardar la nueva ubicación en este equipo. Se sigue usando la carpeta anterior. No se puede abrir la copia que quedó en la carpeta de destino. Comprueba el espacio disponible y los permisos. Vuelve a copiar los datos en otra carpeta vacía.',
   'location.busy':'Los datos están en uso. Termina de guardar y cierra las demás aplicaciones que usen la carpeta de destino. Después, vuelve a intentarlo.',
@@ -37,7 +40,7 @@ export default withDefaults({
   'archive.readOnly':'Este documento es de solo lectura. Comprueba el estado de los datos.',
   'archive.currentUnreadable':'No se pudo leer la versión guardada actual.',
   'provider.responseTimeout':'El servicio tardó demasiado en responder.',
-  'climate.cacheFailed':'No se pudieron guardar los datos climáticos en este PC.',
+  'climate.cacheFailed':'No se pudieron guardar los datos climáticos en este equipo.',
   'key.missing':'Añade una clave de API en los ajustes.',
   'provider.offline':'Las búsquedas externas no están disponibles en el modo sin conexión.',
   'holidays.incomplete':'Es posible que falten festivos extraordinarios o días de elecciones.',
@@ -47,7 +50,7 @@ export default withDefaults({
   'launcher.edgeFailed':({url})=>`No se pudo abrir una ventana de Edge. Abre ${url} en tu navegador.`,
   'launcher.edgeMissing':({url})=>`Comprueba que Microsoft Edge esté instalado. Dirección de la aplicación: ${url}`,
   'launcher.startUnknown':'No se pudo comprobar si el servidor existente se ha iniciado. Vuelve a abrir la aplicación en unos instantes.',
-  'launcher.incomplete':'Comprueba que se hayan sincronizado los archivos de la aplicación y vuelve a abrirla.',
+  'launcher.incomplete':'Comprueba que estén todos los archivos de la aplicación y vuelve a abrirla.',
   'launcher.buildMismatch':'La versión en ejecución difiere de la instalada. Conserva una copia de tus cambios, cierra la aplicación y vuelve a abrirla.',
   'launcher.startFailed':'No se pudo abrir el diario de viajes. Comprueba los permisos de la carpeta y la instalación de Node.js.',
   'launcher.portsBusy':'Todos los puertos de la aplicación, del 43170 al 43174, están ocupados. Revisa los demás programas.',
@@ -58,7 +61,7 @@ export default withDefaults({
   'archive.alreadyCreated':'Ya existe un archivo de viajes. Vuelve a cargarlo.',
   'request.invalidInput':'Comprueba los valores introducidos.',
   'archive.checkFolder':'Comprueba la carpeta de datos.',
-  'archive.checkSync':'Comprueba la carpeta de datos y el estado de la sincronización de Dropbox.',
+  'archive.checkSync':'Comprueba la carpeta de datos, los permisos y la sincronización.',
   'archive.revisionConflict':'Los datos han cambiado. Revisa la versión guardada actual.',
   'file.writeFailed':'No se pudieron procesar los datos. Conserva tus cambios y vuelve a intentarlo.',
   'file.noSpace':'Comprueba el espacio de almacenamiento disponible.',

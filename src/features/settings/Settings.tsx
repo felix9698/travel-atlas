@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ExternalLink, Luggage } from 'lucide-react'
 import type { Settings as Data } from '../../../shared/index.ts'
 import { cancelGlass, chooseLocale, glassOf, previewGlass, saveGlass } from '../../app/preferences.ts'
-import { amend, back, saveSettings, themeOf, projectionOf, useApp, useLive } from '../../app/state.ts'
+import { browserLimits, chromium } from '../../app/compat.ts'
+import { t as word } from '../../app/i18n/index.ts'
+import { amend, back, readRuntime, saveSettings, themeOf, projectionOf, useApp, useLive } from '../../app/state.ts'
 import { useLocale, type Locale } from '../../i18n/index.ts'
 import { regionName } from '../../map/names.ts'
 import { Pill, Segmented, Sheet, Toggle } from '../../ui/index.ts'
@@ -102,7 +104,16 @@ const credits = ():{title:string,rows:Credit[]}[] => [
     ['SerpApi',t('about.serpapi'),t('about.terms'),'https://serpapi.com/legal'],
     [t('about.mofa'),t('about.alerts'),t('about.official'),'https://www.0404.go.kr/']]}
 ]
-const About = () => <>{credits().map(g=><section key={g.title} className="k-tile s-group"><h3>{g.title}</h3><ul className="s-credits">{g.rows.map(([name,what,license,url])=><li key={name}>
+/** 고장을 알릴 때 그대로 옮겨 적을 수 있는 네 가지. 둘러보기에서도 보인다. */
+function Version() {
+  const of = useApp(s=>s.runtime)
+  useEffect(()=>void readRuntime(),[])
+  const rows = of && [[t('about.version'),of.release],[t('about.build'),of.buildId.slice(0,8)],[t('about.format'),String(of.dataVersion)],[t('about.platform'),of.platform === 'macos' ? 'macOS' : 'Windows']]
+  return <section className="k-tile s-group" data-part="version"><h3>{t('about.app')}</h3>
+    {rows ? <dl className="s-sent" translate="no">{rows.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl> : <small>{t('about.unread')}</small>}
+    {!chromium && <small>{word('notice.browser')}. {browserLimits()}</small>}</section>
+}
+const About = () => <><Version/>{credits().map(g=><section key={g.title} className="k-tile s-group"><h3>{g.title}</h3><ul className="s-credits">{g.rows.map(([name,what,license,url])=><li key={name}>
   <a href={url} target="_blank" rel="noreferrer">{name}<ExternalLink/></a><span>{license}</span><small>{what}</small></li>)}</ul></section>)}</>
 
 export function Settings() {

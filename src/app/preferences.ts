@@ -1,10 +1,10 @@
-// 언어와 유리 투명도. 설정 화면은 chooseLocale, previewGlass, saveGlass, cancelGlass만 부른다. 계약은 ../i18n/README.md.
+// 언어와 유리 투명도. 설정 화면은 chooseLocale, previewGlass, saveGlass, cancelGlass만 부른다.
 import { languageOf, type Language, type Locale } from '../../shared/index.ts'
 import { getLocale, prepareWords, showLocale } from '../i18n/index.ts'
 import { prepareMapLanguage } from '../map/language.ts'
 import { demoArchive } from './demo.ts'
 import { t } from './i18n/index.ts'
-import { getState, saveSettings, savedSettings, set, settingsRead, subscribe, type State } from './state.ts'
+import { getState, readRuntime, saveSettings, savedSettings, set, settingsRead, subscribe, type State } from './state.ts'
 
 const demo = () => getState().view.mode === 'demo'
 
@@ -92,5 +92,5 @@ export function ready() {
   })
   paint(glassOf(getState()))
   // ponytail: 1.5초가 지나면 한국어로 먼저 열고, 준비되는 대로 바꾼다
-  return Promise.race([settingsRead().then(follow),new Promise<void>(done=>setTimeout(done,1500))])
+  return Promise.race([Promise.all([settingsRead().then(follow),readRuntime()]),new Promise<void>(done=>setTimeout(done,1500))])
 }

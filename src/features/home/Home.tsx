@@ -181,35 +181,42 @@ function Unreachable() {
   const error = useApp(s=>s.error)!, live = useLive()
   const [busy,setBusy] = useState<'make'|'look'|null>(null), [failed,setFailed] = useState<(()=>string)|null>(null)
   // undefined: 아직 묻는 중. null: 위치를 읽지 못함
-  const [where,setWhere] = useState<ArchiveLocation|null>(), folder = !!live && (error.code === 'ARCHIVE_MISSING' || error.code === 'ARCHIVE_UNAVAILABLE')
+  // 패키지판의 기본 위치는 제안일 뿐이다. 동기화하는 폴더를 고를 사람이 많으므로 두 길을 같은 무게로 놓는다.
+  const pair = useApp(s=>s.runtime?.distribution === 'packaged' || s.runtime?.platform === 'macos')
+  // blocked: 서버가 프로그램 설정을 확인하지 못해 위치를 정하지 않은 상태. 다른 폴더도 확인할 수 없으므로 권하지 않는다
+  const [where,setWhere] = useState<ArchiveLocation|null>(), [blocked,setBlocked] = useState<Parameters<typeof messageOf>[0]|null>(null), folder = !!live && (error.code === 'ARCHIVE_MISSING' || error.code === 'ARCHIVE_UNAVAILABLE')
   useEffect(()=>{
     if (!folder) return
     let on = true
     // 되찾았다는 답은 한 번만 온다. 그사이 화면이 바뀌었어도 버리지 않는다.
-    void live.api.location.current().then(got=>{ if (renewed(got)) renew(); else if (on) setWhere(got.ok ? got.data : null) })
+    void live.api.location.current().then(got=>{ if (renewed(got)) renew(); else if (on) { setWhere(got.ok ? got.data : null); setBlocked(!got.ok && got.error.detail?.messageId === 'location.profileRequired' ? got.error : null) } })
     return () => { on = false }
   },[error,folder,live])
   if (folder) {
     if (where === undefined) return null
     // 위치를 읽지 못했으면 만들 자리를 보일 수 없으므로 새로 만들기를 주지 않는다
-    const kind = where?.path === null ? 'lost' : where?.status === 'missing' ? 'missing' : 'away', first = kind === 'missing'
-    const point = <Pill tone="plain" icon={<FolderSearch/>} onClick={()=>open({screen:'settings',params:{tab:'archive'}})}>{t(first ? 'home.connect' : 'home.otherFolder')}</Pill>
-    return <Glass as="section" className="unreachable text" role="alert" data-kind={kind}><h2>{t(first ? 'home.noFolder' : kind === 'lost' ? 'home.lost' : 'home.cantOpen')}</h2>
-      {where?.path && <p className="where">{first && <small>{t('home.makeAt')}</small>}<span translate="no">{where.path}</span></p>}
-      <p>{t(first ? 'home.noFolderText' : kind === 'lost' ? 'home.lostText' : 'home.awayText')}</p>{failed && <p>{failed()}</p>}
-      <div>{first && <Pill tone="fill" icon={<FolderPlus/>} state={busy === 'make' ? 'busy' : 'idle'} disabled={!!busy} onClick={async()=>{
-        setBusy('make'); setFailed(null)
-        const result = await live.api.maintenance.initArchive()
-        setBusy(null)
-        if (result.ok || result.error.code === 'EXISTS') void load()
-        else setFailed(()=>()=>messageOf(result.error))
-      }}>{t('home.create')}</Pill>}
+    const kind = blocked ? 'blocked' : where?.path === null ? 'lost' : where?.status === 'missing' ? 'missing' : 'away', first = kind === 'missing'
+    const link = () => open({screen:'settings',params:{tab:'archive'}}), make = async() => {
+      setBusy('make'); setFailed(null)
+      const result = await live.api.maintenance.initArchive()
+      setBusy(null)
+      if (result.ok || result.error.code === 'EXISTS') void load()
+      else setFailed(()=>()=>messageOf(result.error))
+    }
+    const point = <Pill tone="plain" icon={<FolderSearch/>} onClick={link}>{t(first ? 'home.connect' : 'home.otherFolder')}</Pill>
+    return <Glass as="section" className="unreachable text" role="alert" data-kind={kind}><h2>{t(first ? 'home.noFolder' : blocked ? 'home.blocked' : kind === 'lost' ? 'home.lost' : 'home.cantOpen')}</h2>
+      {first && pair ? <p>{t('home.twoWays')}</p> : <>{where?.path && <p className="where">{first && <small>{t('home.makeAt')}</small>}<span translate="no">{where.path}</span></p>}
+      <p>{blocked ? messageOf(blocked) : t(first ? 'home.noFolderText' : kind === 'lost' ? 'home.lostText' : 'home.awayText')}</p></>}{failed && <p>{failed()}</p>}
+      {first && pair && <div className="ways">
+        <button type="button" disabled={!!busy} aria-busy={busy === 'make'} onClick={()=>void make()}><FolderPlus/><b>{t('home.create')}</b><small translate="no">{where!.path}</small></button>
+        <button type="button" disabled={!!busy} onClick={link}><FolderSearch/><b>{t('home.connect')}</b><small>{t('home.connectMeta')}</small></button></div>}
+      <div>{first && !pair && <Pill tone="fill" icon={<FolderPlus/>} state={busy === 'make' ? 'busy' : 'idle'} disabled={!!busy} onClick={()=>void make()}>{t('home.create')}</Pill>}
         <Pill tone={first ? 'plain' : 'fill'} icon={<RefreshCw/>} state={busy === 'look' ? 'busy' : 'idle'} disabled={!!busy} onClick={async()=>{
           setBusy('look')
           await (renewed(await live.api.location.current()) ? renew() : load(true))
           setBusy(null)
         }}>{t('common.checkAgain')}</Pill>
-        {point}
+        {!(first && pair) && !blocked && point}
         <Pill tone="plain" icon={<Luggage/>} onClick={()=>void enterDemo()}>{t('demo.look')}</Pill></div></Glass>
   }
   return <Glass as="section" className="unreachable text" role="alert"><h2>{t('home.cantOpen')}</h2><p>{messageOf(error)}</p><p>{t('home.notDeleted')}</p>

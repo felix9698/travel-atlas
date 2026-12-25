@@ -1,4 +1,4 @@
-// 여행 하나의 저장 줄. 화면은 바로 바뀌고 저장은 차례로 한다. 상태와 서버는 밖에서 받아 순수하게 시험한다(tests/ui/line.test.ts).
+// 여행 하나의 저장 줄. 화면은 바로 바뀌고 저장은 차례로 한다. 상태와 서버는 밖에서 받아 순수하게 시험한다.
 // 줄에는 본문이 아니라 '무엇으로 바꿀지'를 세우므로 앞 저장이 실패해도 뒤 변경이 사라지지 않고, 옛 본문에 새 버전이 붙지 않는다.
 import type { MessageRef, Stored, Trip, Version } from '../../../shared/index.ts'
 import { sameData } from './logic.ts'

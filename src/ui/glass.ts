@@ -93,6 +93,8 @@ function glassFilter(width:number,height:number,radius:number,opt:Refraction) {
 
 /** host 안의 .glass-bg에 굴절을 건다. 크기가 바뀐 뒤 80ms 잠잠하면 다시 굽는다. 돌려준 함수로 해제한다. */
 export function attachGlass(host:HTMLElement,opt:Refraction) {
+  // 굴절을 그리지 못하는 브라우저에서는 흐림으로 대신한다(glass.css의 data-frosted)
+  if (document.documentElement.hasAttribute('data-frosted')) return () => {}
   const bg = host.querySelector<HTMLElement>(':scope > .glass-bg')!
   let timer = 0
   const apply = () => {

@@ -57,7 +57,7 @@ export function Breaks({cond,onTo}:{cond:Cond,onTo:(t:Target)=>void}) {
   if (now.phase === 'fail') return <Failure error={now.error!} onRetry={now.retry}/>
   if (next.phase === 'fail') return <Failure error={next.error!} onRetry={next.retry}/>
   if (!now.data || !next.data) return <Busy what={t('break.readingKorea')}/>
-  // 예전 캐시와 데모에는 상세 없이 한국어 경고만 있을 수 있다. 그때는 같은 뜻의 화면 문구를 쓴다.
+  // 예전 캐시에는 상세 없이 한국어 경고만 있을 수 있다. 그때는 같은 뜻의 화면 문구를 쓴다.
   const told = now.meta, warning = told?.warning && (told.warningDetail || getLanguage() === 'ko') ? serverText(told.warning,told.warningDetail) : t('break.warning')
   const place = (x:Wish):Spot => { const price = fares.lowest(x.id); return {key:'x:c:'+x.id,point:{lng:x.position!.lng,lat:x.position!.lat},label:x.title,price,meta:current(price) ? undefined : portOf(x)} }, from = catalog?.searchAirports(cond.origin,1)[0], spots = rows.map(place)
   return <>{spots.length && !(near && cond.to.point) ? <OnMap origin={cond.origin} spots={spots} lines={spots.map(s=>s.point)} frame={catalog ? {key:'break'+spots.map(s=>s.key),points:[...(from?.iata === cond.origin ? [from.point] : []),...spots.map(s=>s.point)]} : undefined}/> : <TargetMap cond={cond} onTo={onTo}/>}<Field label={t('break.leaveDays')} group><Stepper label={t('break.leave')} value={leave} min={0} max={5} unit={n=>t('break.days',{n})} onChange={setLeave}/></Field>

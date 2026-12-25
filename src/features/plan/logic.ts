@@ -1,4 +1,4 @@
-// 계획·탐색·설정이 함께 쓰는 계산. 브라우저 API 없이 순수 함수만 둔다(tests/ui/plan.test.ts).
+// 계획·탐색·설정이 함께 쓰는 계산. 브라우저 API 없이 순수 함수만 둔다.
 import { summarize } from '../../../shared/stats.ts'
 import type { Documents, Kind } from '../../../shared/api.ts'
 import type { DateValue, Day, Entry, Goal, ID, Money, PlanItem, Point, TravelMode, Trip, Wish } from '../../../shared/model.ts'

@@ -1,4 +1,4 @@
-// 여권과 연도 회고의 계산. 순수 함수만 둔다(tests/ui/passport.test.ts).
+// 여권과 연도 회고의 계산. 순수 함수만 둔다.
 import { summarize, type DateValue, type Region, type Trip } from '../../../shared/index.ts'
 import { dateKey, moments, type Moment } from '../../app/derive.ts'
 import { samePlace } from '../compare/logic.ts'

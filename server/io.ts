@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { ErrorCode, MessageRef, Result } from '../shared/api.ts'
 import type { Version } from '../shared/model.ts'
+import { pathKey, samePath } from './paths.ts'
 
 type Failure = Extract<Result<never>, {ok:false}>['error']
 export type StaticId = Extract<MessageRef,{params?:never}>['messageId']
@@ -23,7 +24,7 @@ export function missing(): never {
   throw new Fault(404,'NOT_FOUND','요청한 자료를 찾을 수 없습니다.','request.notFound')
 }
 export function unavailable(): never {
-  throw new Fault(503,'ARCHIVE_UNAVAILABLE','자료 폴더와 Dropbox 동기화 상태를 확인해 주세요.','archive.checkSync')
+  throw new Fault(503,'ARCHIVE_UNAVAILABLE','자료 폴더와 접근 권한, 동기화 상태를 확인해 주세요.','archive.checkSync')
 }
 export function fsCode(e: unknown) { return (e as NodeJS.ErrnoException)?.code }
 export function asFault(e: unknown) {
@@ -50,7 +51,7 @@ export function checkBase(current: Version | null, base: Version | null) {
 
 const queues = new Map<string,Promise<void>>()
 export async function serial<T>(key: string, run: () => Promise<T>): Promise<T> {
-  key = key.toLowerCase()
+  key = pathKey(key)
   const prev = queues.get(key)
   let release!: () => void
   const next = new Promise<void>(done => { release = done })
@@ -106,7 +107,7 @@ export async function names(root: string,...parts: string[]) {
   return path ? retry(() => fs.readdir(path)) : []
 }
 
-export const archiveIdentity = (canonicalPath: string) => digest(canonicalPath.toLowerCase())
+export const archiveIdentity = (canonicalPath: string) => digest(pathKey(canonicalPath))
 export const incompleteArchive = '.travel-incomplete'
 export type Roots = { archive: string, local: string, profile?:string, configured?:boolean, disabled?:boolean, completionToken?:string }
 export function storage(roots: Roots) {
@@ -150,7 +151,7 @@ export function storage(roots: Roots) {
         await initialize()
       }
       await dir(archive)
-      if ((await fs.realpath(archive)).toLowerCase() !== resolve(archive).toLowerCase()) unavailable()
+      if (!samePath(await fs.realpath(archive),resolve(archive))) unavailable()
       for (const kind of kinds) if (!await directory(archive,[kind])) unavailable()
       // A crash after publishing the PC pointer must be recoverable. Only that
       // pointer knows the token and may finish the transfer on a later open.

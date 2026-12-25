@@ -13,6 +13,7 @@ import { copyFile, mkdir } from 'node:fs/promises'
 import { syncBuiltinESMExports } from 'node:module'
 import { temporary } from './http.ts'
 import { openEdge } from '../../server/edge.ts'
+import { isolated } from './isolation.ts'
 
 test('앱 모드 거부 시 같은 URL을 일반 Edge 창으로 다시 연다',async t=>{
   const calls:string[][]=[]
@@ -30,6 +31,27 @@ test('앱 모드 거부 시 같은 URL을 일반 Edge 창으로 다시 연다',a
     assert.equal(calls.length,2)
     assert.equal(calls[0].at(-1),'--app='+url)
     assert.deepEqual(calls[1].slice(-2),['--new-window',url])
+  } finally {stub.mock.restore();syncBuiltinESMExports()}
+})
+
+test('Edge 앱 창과 일반 창 모두 숨김 없이 실행하고 자동 로그인 억제 인수를 전달한다',async t=>{
+  const calls:{args:string[],options:cp.SpawnOptions}[]=[]
+  const stub=t.mock.method(cp,'spawn',(_exe:string,args:string[],options:cp.SpawnOptions)=>{
+    calls.push({args,options})
+    const child=new EventEmitter()
+    // Exercise both launch paths without opening a browser.
+    queueMicrotask(()=>child.emit('error',new Error('blocked')))
+    return child
+  })
+  syncBuiltinESMExports()
+  try {
+    assert.equal(await openEdge('msedge.exe',await temporary(),'http://127.0.0.1:45440/'),false)
+    assert.equal(calls.length,2)
+    for(const {args,options} of calls) {
+      assert.equal(Object.hasOwn(options,'windowsHide'),false)
+      assert.ok(args.includes('--disable-features=msImplicitSignin'))
+      assert.ok(args.includes('--window-size=1366,768'))
+    }
   } finally {stub.mock.restore();syncBuiltinESMExports()}
 })
 
@@ -68,9 +90,12 @@ test('절전 복귀 후 첫 타이머에서 새 120초 유예 후 종료',async 
 
 test('비 HTTP 포트는 건너뛰고 임시 배포 서버가 manifest 정적 파일만 제공한다',async t=>{
   const root=await temporary(),dist=join(root,'dist'),buildId=uuid()
+  // Keep every probe, including the deliberately occupied port, off production.
+  const ports=[45380,45381,45382,45383,45384]
+  const {env}=isolated(root,root)
   const {build}=await import('vite')
   await build({configFile:false,publicDir:false,logLevel:'error',cacheDir:join(root,'vite'),
-    define:{__TRAVEL_BUILD_ID__:JSON.stringify(buildId)},ssr:{noExternal:true},
+    define:{__TRAVEL_BUILD_ID__:JSON.stringify(buildId),__TRAVEL_TEST_PORTS__:JSON.stringify(ports)},ssr:{noExternal:true},
     build:{ssr:'server/index.ts',target:'node24',outDir:dist,emptyOutDir:false,
       rolldownOptions:{output:{entryFileNames:'server.mjs'}}}})
   const html='<meta name="travel-build" content="'+buildId+'">'
@@ -79,19 +104,19 @@ test('비 HTTP 포트는 건너뛰고 임시 배포 서버가 manifest 정적 �
   await writeFile(join(dist,'web','private.txt'),'not public')
   await writeFile(join(dist,'manifest.json'),JSON.stringify({buildId,entry:'index.html',files:{'index.html':digest(html)}}))
   const dummy=createServer(socket=>socket.once('data',()=>socket.end('220 example.test ESMTP\r\n')))
-  dummy.listen(43170,'127.0.0.1')
+  dummy.listen(ports[0],'127.0.0.1')
   try {await once(dummy,'listening')} catch(e) {
-    if((e as NodeJS.ErrnoException).code==='EADDRINUSE')return t.skip('43170 already occupied')
+    if((e as NodeJS.ErrnoException).code==='EADDRINUSE')return t.skip('test port already occupied')
     throw e
   }
   t.after(()=>{dummy.close()})
-  const child=cp.spawn(process.execPath,['dist/server.mjs'],{cwd:root,windowsHide:true,env:{...process.env,LOCALAPPDATA:root}})
+  const child=cp.spawn(process.execPath,['dist/server.mjs'],{cwd:root,windowsHide:true,env})
   const exited=once(child,'exit')
   t.after(async()=>{if(child.exitCode===null)child.kill();await exited})
   let origin=''
   for(let n=0;n<45 && child.exitCode===null && !origin;n++) {
     await sleep(100)
-    for (const port of [43171,43172,43173,43174]){
+    for (const port of ports.slice(1)){
       const url='http://127.0.0.1:'+port
       const ping=await fetch(url+'/api/ping',{redirect:'error',signal:AbortSignal.timeout(500)}).then(r=>r.json()).catch(()=>null)
       if(ping?.archiveId===archiveIdentity(join(root,'archive')) && ping.buildId===buildId) {origin=url;break}
@@ -99,7 +124,7 @@ test('비 HTTP 포트는 건너뛰고 임시 배포 서버가 manifest 정적 �
   }
   assert.ok(origin,'temporary server failed to skip non-HTTP port')
   assert.equal(await (await fetch(origin)).text(),html)
-  for (const path of ['private.txt','server.mjs','archive/','_reference/','keys/secret.dpapi'])
+  for (const path of ['private.txt','server.mjs','archive/','_private/','keys/secret.dpapi'])
     assert.equal((await fetch(origin+'/'+path)).status,404)
   await writeFile(join(dist,'manifest.json'),'{}')
   assert.equal((await fetch(origin)).status,409)
@@ -112,11 +137,11 @@ test('비 HTTP 포트는 건너뛰고 임시 배포 서버가 manifest 정적 �
 
 test('CMD는 배포 파일이 없으면 안내 후 서버를 시작하지 않는다',async()=>{
   const cwd=await temporary()
-  const script=join(cwd,'여행 기록.cmd')
-  await copyFile('여행 기록.cmd',script)
+  const script=join(cwd,'Travel Atlas.cmd')
+  await copyFile('Travel Atlas.cmd',script)
   const run=cp.spawnSync(process.env.ComSpec!,['/d','/s','/c','""'+script+'""'],{
     cwd,windowsHide:true,windowsVerbatimArguments:true,input:'x\r\n',encoding:'utf8',timeout:6000,
-    env:{...process.env,LOCALAPPDATA:cwd}
+    env:isolated(cwd,cwd).env
   })
   assert.equal(run.status,1,run.stderr)
   assert.match(run.stdout,/배포 파일/)

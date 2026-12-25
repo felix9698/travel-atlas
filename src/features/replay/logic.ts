@@ -1,4 +1,4 @@
-// 재생 순서와 이동선. 브라우저 API 없이 순수 함수만 둔다(tests/ui/replay.test.ts).
+// 재생 순서와 이동선. 브라우저 API 없이 순수 함수만 둔다.
 import type { Point, Trip } from '../../../shared/index.ts'
 import type { Camera, RoutePart } from '../../../shared/map.ts'
 import { dateKey, moments, type Moment } from '../../app/derive.ts'

@@ -9,6 +9,7 @@ import { saveDoc, say, warn } from '../features/plan/data.ts'
 import { Viewer } from '../features/viewer/Viewer.tsx'
 import { atlas } from './atlas.ts'
 import { Boundary, Broken } from './Boundary.tsx'
+import { browserLimits, chromium } from './compat.ts'
 import { Commands, flipProjection, flipTheme } from './Commands.tsx'
 import { listed, regionText, t } from './i18n/index.ts'
 import { MapStage } from './MapStage.tsx'
@@ -36,9 +37,9 @@ function Tools() {
 
 const lenses = ():{id:'record'|'plan',label:string}[] => [{id:'record',label:t('top.record')},{id:'plan',label:t('top.plan')}]
 function TopBar() {
-  const lens = useApp(s=>s.view.lens)
+  const lens = useApp(s=>s.view.lens), mac = useApp(s=>s.runtime?.platform === 'macos')
   return <div className="top">
-    <SearchBar label={t('top.search')} hint="Ctrl K" onOpen={()=>set({command:true})}/>
+    <SearchBar label={t('top.search')} hint={mac ? '⌘K' : 'Ctrl K'} onOpen={()=>set({command:true})}/>
     <Segmented items={lenses()} value={lens} label={t('top.lens')} onChange={id=>amend({lens:id,selection:{},momentId:undefined,year:undefined})}/>
   </div>
 }
@@ -113,12 +114,21 @@ function DropZone() {
   return over ? <div className="drop"><Glass className="text"><ImagePlus/><strong>{live ? t('drop.here') : t('drop.demo')}</strong>{live && <span>{t('drop.meta')}</span>}</Glass></div> : null
 }
 
+/** Chromium이 아니면 무엇이 다른지 한 번만 알린다. 같은 말이 설정의 출처 탭에 늘 있다. */
+const BROWSER = 'travel.browser-told'
+function tellBrowser() {
+  if (chromium || getState().notice) return
+  try { if (localStorage.getItem(BROWSER)) return; localStorage.setItem(BROWSER,'1') } catch { /* 저장을 막은 창에서는 열 때마다 알린다 */ }
+  set({notice:{id:'browser',title:()=>t('notice.browser'),meta:browserLimits}})
+}
+
 const loose = (retry:()=>void) => <Glass className="broken-box text"><Broken title={t('broken.part')} retry={retry}/></Glass>
 export function Shell({camera}:{camera:Camera|null}) {
   const view = useApp(s=>s.view), {screen} = view, demo = useApp(s=>s.view.mode === 'demo'), command = useApp(s=>s.command), viewer = useApp(s=>!!s.view.viewer), chrome = useStage()?.chrome
   // 언어가 바뀌면 여기서부터 전부 다시 그린다. key를 쓰지 않으므로 쓰던 글·초점·카메라는 그대로다. 아래에 memo()를 두지 않는다
   useLocale()
   useEffect(()=>specular(()=>atlas.moving),[])
+  useEffect(tellBrowser,[])
   useEffect(()=>{
     const key = (e:KeyboardEvent) => {
       // 전체 화면 사진은 제 키를 스스로 다룬다

@@ -192,13 +192,13 @@ No account, no subscription, no server somewhere else. Your entries are files in
 </td>
 <td width="50%">
 
-**Two PCs, one journal.** Keep the folder in Dropbox or on a NAS and open it from another Windows PC. Use one PC at a time and let syncing finish first.
+**Two PCs, one journal.** Keep the archive folder in Dropbox or on a NAS and connect it on another Windows PC. The app itself stays outside the synced folder on each PC. In Dropbox, make the whole archive folder available offline. Use one PC at a time and let syncing finish first.
 
 **Nothing vanishes by accident.** A deleted trip waits in the trash. Delete one entry from a trip and you can undo it right away or bring back an earlier version of that trip.
 
 **Moving is safe.** Choose to copy your current entries to a new folder, and text, photos, history and trash are all copied and verified before the switch. Opening another archive or starting empty brings nothing over.
 
-**A backup is a copy.** Close the app and copy the folder to another drive. Syncing copies deletions too, so it doesn’t replace a backup.
+**A backup is a copy.** Close every Travel Atlas window and copy the whole archive folder to another drive. **Settings → Data** shows where it is. Syncing copies deletions too, so it doesn’t replace a backup.
 
 </td>
 </tr>
@@ -212,23 +212,45 @@ No account, no subscription, no server somewhere else. Your entries are files in
 </picture>
 </h2>
 
-You need **Windows**, **Microsoft Edge** and **[Node.js](https://nodejs.org/) 24.7 or later**.
+### Download and run (recommended)
+
+You need **64-bit Windows 10 or 11** and **Microsoft Edge**. Node.js comes with the app, so there’s nothing else to install.
+
+1. Download `TravelAtlas-…-windows-x64.zip` from the **[latest release](https://github.com/felix9698/travel-atlas/releases/latest)**.
+2. Unzip all of it to a folder on your PC that is **not** synced by Dropbox, OneDrive or the like. Don’t run it from inside the ZIP.
+3. Open the **Travel Atlas** folder and double-click **Travel Atlas.exe**. The atlas opens in its own window.
+4. The app starts in Korean; to change that, click the gear (**설정**) and pick your language under **기본 → 언어**.
+5. On the first screen, choose where to begin:
+   - **Explore the sample trips** to look around. Those are the trips in the pictures above, and nothing you do there is saved.
+   - **Create new** to start your own archive. It goes in `TravelAtlas\Archive` inside your Windows user folder.
+   - **Connect an existing archive folder** if you already have one, or want to keep it in a folder of your choice, such as one in Dropbox.
+
+The app isn’t code-signed, so Windows may show “Windows protected your PC” the first time. If you downloaded it from the page above, choose **More info → Run anyway**. To check the file first, run `Get-FileHash` on the ZIP in PowerShell and compare the result with the SHA-256 on the release page.
+
+To update, back up your archive folder, close every Travel Atlas window and wait two minutes. Then unzip the new version to a different folder and run it from there. Your entries and settings carry over.
+
+There is a test build for macOS, but it hasn’t been tried on a real Mac yet, so it isn’t offered for download.
+
+To search fares, open **Settings → Connections** and add your own SerpApi key. The free plan allows 250 searches a month as of December 2026.
+
+### Build it yourself
+
+If you want to change the code or build your own copy, you need **Windows**, **Microsoft Edge** and **[Node.js](https://nodejs.org/) 24.7 or later**.
 
 1. Download this repository (**Code → Download ZIP**, then unzip) or clone it.
 
    ```
    git clone https://github.com/felix9698/travel-atlas.git
    ```
-2. Open a terminal in that folder and build the app. You only do this once.
+2. Open a terminal in that folder and build the app. After you change the code, run the second line again.
 
    ```
    npm ci
    npm run build
    ```
-3. Double-click <b><code>여행 기록.cmd</code></b>. The atlas opens in its own window.
-4. Choose **Explore the sample trips** to look around first. Those are the trips in the pictures above, and nothing you do there is saved.
+3. Double-click **Travel Atlas.cmd**. The first screen offers the same choices, but **Create new** puts your entries in an `archive` folder next to that file.
 
-To search fares, open **Settings → Connections** and add your own SerpApi key. The free plan allows 250 searches a month as of December 2026.
+To move to the downloaded version later, close every Travel Atlas window and wait two minutes. Then open the downloaded one, choose **Connect an existing archive folder** and pick that `archive` folder.
 
 <a name="privacy"></a>
 <h2>
@@ -247,7 +269,7 @@ Your text and photos are never uploaded by the app. Apart from links you open yo
 | You add the day’s weather to an entry, or turn on adding it automatically | The entry’s date and coordinates, and its time zone if known | Open-Meteo |
 | You save or check a key, or search with it | Your key, and the search criteria or country | SerpApi, Korea’s public data portal |
 
-**Offline** in Settings turns all of it off. The world map and your entries keep working. Keys are stored encrypted and locked to your Windows account, only on that PC, never in the archive folder. If you put that folder in Dropbox or on a NAS, that service holds a copy too.
+**Offline** in Settings turns all of it off. The world map and your entries keep working. Keys are stored encrypted and locked to your Windows account, only on that PC, never in the archive folder, so add them again on each PC. Turn off **Remember on this PC** and they last only until the app closes. If you put that folder in Dropbox or on a NAS, that service holds a copy too.
 
 <a name="credits"></a>
 <h2>

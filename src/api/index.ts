@@ -1,6 +1,6 @@
 import './i18n/index.ts'
 import { archiveHeaders } from './window.ts'
-import type { ArchiveLocation, LocationApplied, LocationCandidate, LocationSwitch } from '../../shared/api.ts'
+import type { ArchiveLocation, LocationApplied, LocationCandidate, LocationSwitch, Runtime } from '../../shared/api.ts'
 import type {
   ArchiveIndex, ArchiveCheck, CheckReport, Conflict, Derivative, Documents, Draft, DraftSummary,
   ErrorCode, Hash, ID, KeyInput, KeyState, Kind, Lifecycle, Original, Ping, Provider, Queries,
@@ -54,6 +54,7 @@ const query = <P extends keyof Queries>(path: P) =>
   (input: Queries[P][0], signal?: AbortSignal) => request<Queries[P][1]>(path, 'POST', input, signal)
 
 export const api = {
+  runtime: () => request<Runtime>('runtime'),
   location: {
     current: () => request<ArchiveLocation>('location'),
     choose: () => request<{path:string|null}>('location/choose','POST'),

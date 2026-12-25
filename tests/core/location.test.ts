@@ -289,6 +289,37 @@ test('복사 뒤 대상의 바이트가 바뀌면 검증 실패, 위치 파일 �
   await assert.rejects(fs.stat(a.locations.file),{code:'ENOENT'})
 })
 
+test('이전 폴더판 설정 한 곳만 있고 위치 파일을 읽지 못하면 연결을 막고 원본 복구 뒤 다시 연다',async t=>{
+  const root=await temporary(),a=await start(t,root),path=join(root,'원래 자료')
+  const settings=await a.call('settings')
+  await a.apply(path,'empty')
+  const data=trip()
+  await a.call('trips/'+data.id,'PUT',{base:null,data},201)
+  await a.close()
+  const pin=join(a.state,'profile.json'),file=a.locations.file
+  await fs.unlink(pin)
+  await fs.rename(file,file+'.old')
+  await fs.writeFile(file,'{')
+  const b=await start(t,root)
+  for(const failure of [
+    await b.call('location','GET',undefined,503),
+    await b.call('location/inspect','POST',{path},503)
+  ]){
+    assert.equal(failure.code,'ARCHIVE_UNAVAILABLE')
+    assert.equal(failure.detail.messageId,'location.profileRequired')
+    assert.equal(failure.message,'이 컴퓨터의 프로그램 설정을 확인할 수 없어 기록을 열지 않았습니다. 여행 기록 창을 모두 닫고 2분쯤 뒤에 다시 열어 주세요.')
+  }
+  await assert.rejects(fs.stat(pin),{code:'ENOENT'})
+  assert.equal(await fs.readFile(file,'utf8'),'{')
+  await fs.rename(file+'.old',file)
+  const restored=await b.call('location')
+  assert.equal(restored.status,'ready')
+  assert.equal(restored.reload,true)
+  assert.equal(restored.path,path)
+  assert.deepEqual(await b.call('settings'),settings)
+  assert.equal((await b.call('index')).trips[0].data.id,data.id)
+})
+
 test('손상된 위치 파일은 기본 보관소가 있어도 열지 않고 명시적 연결로만 복구',async t=>{
   const root=await temporary()
   const a=await start(t,root)

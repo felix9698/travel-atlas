@@ -1,4 +1,6 @@
 import { join } from 'node:path'
+import type { Runtime } from '../shared/api.ts'
+import { release } from '../shared/version.ts'
 import { z } from 'zod'
 import type { Provider, Queries, Quota, Result, SourceMeta } from '../shared/api.ts'
 import { Fault, atomic, digest, dir, directory, invalid, missing, read, type StaticId } from './io.ts'
@@ -41,13 +43,13 @@ const climateFile=z.object({
     months:z.array(z.object({month:z.int(),yearsUsed:z.int(),meanC:z.number().optional(),meanMonthlyRainMm:z.number().optional()})).length(12)}),
   fetchedAt:z.iso.datetime(),expiresAt:z.iso.datetime().optional()
 })
-function network(route:Route,meta:SourceMeta):Get {
+function network(route:Route,meta:SourceMeta,mac:boolean):Get {
   return async(endpoint,params)=>{
     const url=new URL(endpoint)
     if (!hosts.has(url.hostname) || url.protocol!=='https:' || url.port || url.username || url.password) invalid()
     for (const [k,v] of Object.entries(params)) if (v!==undefined) url.searchParams.set(k,String(v))
     const wiki=route.startsWith('wiki/')
-    const ua='TravelAtlas/1.0 (Windows; interactive personal travel journal)'
+    const ua='TravelAtlas/'+release.split('.').slice(0,2).join('.')+' ('+(mac?'macOS':'Windows')+'; interactive personal travel journal)'
     const signal=AbortSignal.timeout(route.startsWith('flights/') || route==='weather/climate'?30000:10000)
     try {
       const res=await fetch(url,{signal,redirect:'error',headers:{Accept:'application/json','User-Agent':ua,
@@ -87,7 +89,7 @@ function network(route:Route,meta:SourceMeta):Get {
   }
 }
 
-export function externalApi(local:string,keys:Keys) {
+export function externalApi(local:string,keys:Keys,platform:Runtime['platform']) {
   const cache=new Map<string,Success>()
   const pending=new Map<string,Promise<Success>>()
   const choices:Choices=new Map()
@@ -163,7 +165,7 @@ export function externalApi(local:string,keys:Keys) {
         }
       }
       if (route==='geo/search'||route.startsWith('weather/')) reserveWeather(route)
-      const get=network(route,meta)
+      const get=network(route,meta,platform==='macos')
       let data:Queries[Route][1]
       switch(route) {
         case 'geo/search': data=await geoSearch(get,input); break
@@ -197,7 +199,7 @@ export function externalApi(local:string,keys:Keys) {
             const folder=await dir(local,'climate')
             await atomic(join(folder,file),JSON.stringify({data,fetchedAt:meta.fetchedAt,expiresAt:meta.expiresAt}))
           } catch {
-            meta.warning='기후 자료를 이 PC에 저장하지 못했습니다.'
+            meta.warning='기후 자료를 이 컴퓨터에 저장하지 못했습니다.'
             meta.warningDetail={messageId:'climate.cacheFailed'}
           }
         }

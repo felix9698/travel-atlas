@@ -241,7 +241,7 @@ function Reel() {
 }
 
 export function Record() {
-  const params = useApp(s=>s.view.params), live = useLive(), files = useApp(s=>s.files), demo = !live
+  const params = useApp(s=>s.view.params), live = useLive(), files = useApp(s=>s.files), demo = !live, os = useApp(s=>s.runtime?.platform)
   const data = useApp(s=>s.data), error = useApp(s=>s.error)
   useLayoutEffect(()=>{ begin(params,live) },[params,live,data])
   useEffect(()=>leave,[])
@@ -265,14 +265,14 @@ export function Record() {
   const title = missing ? t('word.entry') : !entry ? t('clash.tripInfo') : item!.fresh ? session!.items.length > 1 ? t('common.entriesCount',{n:session!.items.length}) : t('record.new') : t('record.edit'), n = session?.items.length ?? 0
   return <Sheet title={title} onClose={back} scrollKey="add" footer={groups && !clash ? <Take/> : session && !clash && <div className="r-foot">
     {failed && <p id="r-why" role="alert"><TriangleAlert/><span>{read(failed.message)}{failed.copies && <button type="button" onClick={()=>open({screen:'settings',params:{tab:'archive'}})}>{t('record.seeCopies')}</button>}</span></p>}
-    <div className="k-row"><Pill tone="fill" className="r-save" icon={<Check/>} state={saving ? 'busy' : 'idle'} disabled={demo || !session || busy} title="Ctrl+Enter" onClick={()=>void save()}>{failed ? t('record.saveAgain') : n > 1 ? t('record.saveAll',{n}) : t('common.save')}</Pill>
+    <div className="k-row"><Pill tone="fill" className="r-save" icon={<Check/>} state={saving ? 'busy' : 'idle'} disabled={demo || !session || busy} title={os === 'macos' ? '⌘↩' : 'Ctrl+Enter'} onClick={()=>void save()}>{failed ? t('record.saveAgain') : n > 1 ? t('record.saveAll',{n}) : t('common.save')}</Pill>
       <small className="grow" role="status">{demo ? t('record.demo') : busy ? t('record.adding') : draft === 'saved' ? t('draft.at',{time:clock(draftAt)}) : draft === 'saving' ? t('draft.saving') : draft === 'failed' ? t('draft.failed') : ''}</small>
       {entry && <button type="button" className="icon" aria-pressed={entry.favorite} aria-label={t('word.favorite')} title={t('word.favorite')} disabled={removing} onClick={()=>editEntry({favorite:!entry.favorite})}><Heart className={entry.favorite ? 'love' : ''}/></button>}
       {entry && live && (item!.fresh ? draft !== 'none' && <button type="button" className="icon" {...named(n > 1 ? t('record.discardAll',{n}) : t('record.discard'))} disabled={saving} onClick={()=>{ void discard(); back() }}><Trash2/></button>
         : <button type="button" className="icon" aria-label={t('record.delete')} title={t('record.delete')} disabled={saving} onClick={()=>void removeHere()}><Trash2/></button>)}</div></div>}>
     {missing && <div className="k">{missing === 'wait' ? error ? <Say tone="warn" icon={<TriangleAlert/>} title={t('record.readFailed')} meta={messageOf(error)}><Pill tone="fill" onClick={()=>void load()}>{t('common.readAgain')}</Pill></Say> : <Busy what={t('record.reading')}/>
       : <Say tone="warn" icon={<TriangleAlert/>} title={missing === 'trip' ? t('record.tripGone') : t('record.entryGone')} meta={t('record.goneMeta')}><Pill tone="fill" onClick={()=>amend({params:{}})}>{t('record.writeNew')}</Pill><Pill tone="plain" onClick={back}>{t('record.goBack')}</Pill></Say>}</div>}
-    {session && <form ref={form} className="k r-form" inert={removing} onSubmit={e=>e.preventDefault()} style={{'--y':'var(--ink)'} as CSSProperties} onKeyDown={e=>{ if (e.key === 'Enter' && e.ctrlKey && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); if (clash) return; const n = document.activeElement as HTMLElement|null; if (n?.matches('.r-tags input')) n.blur(); void save() } }}>
+    {session && <form ref={form} className="k r-form" inert={removing} onSubmit={e=>e.preventDefault()} style={{'--y':'var(--ink)'} as CSSProperties} onKeyDown={e=>{ if (e.key === 'Enter' && (e.ctrlKey || e.metaKey && os === 'macos') && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); if (clash) return; const n = document.activeElement as HTMLElement|null; if (n?.matches('.r-tags input')) n.blur(); void save() } }}>
       {clash ? <Clash/> : groups ? <><Jobs/><Groups/></> : <><Drafts/><Reel/>{entry ? <EntryForm key={entry.id} trip={doc!.trip} entry={entry} place={place}/> : <TripForm key={doc!.trip.id} trip={doc!.trip}/>}</>}
     </form>}
   </Sheet>

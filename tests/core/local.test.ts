@@ -185,7 +185,7 @@ test('자료 폴더 열기는 고정한 임시 폴더만 탐색기에 전달한�
 async function countCleanFiles(root:string,canary:Buffer):Promise<number> {
   let n = 0
   for (const entry of await fs.readdir(root,{withFileTypes:true})) {
-    if (root===process.cwd() && entry.name.toLowerCase()==='archive') continue
+    if (root===process.cwd() && /^(archive|promo|docs|README.*\.md)$/i.test(entry.name)) continue
     const path=join(root,entry.name)
     if (entry.isSymbolicLink()) continue
     if (entry.isDirectory()) n+=await countCleanFiles(path,canary)

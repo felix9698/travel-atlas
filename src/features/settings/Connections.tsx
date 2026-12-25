@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ExternalLink, Gauge, KeyRound, ShieldCheck, Trash2 } from 'lucide-react'
 import type { KeyState, Provider, Quota } from '../../../shared/index.ts'
 import type { Live } from '../../app/source.ts'
-import { getState, loadSettings, saveSettings, set, useApp, useLive } from '../../app/state.ts'
+import { getState, loadSettings, readRuntime, saveSettings, set, useApp, useLive } from '../../app/state.ts'
 import { formatDate, formatNumber, read, serverText } from '../../i18n/index.ts'
 import { Pill } from '../../ui/index.ts'
 import { forgetAnswers, keep, textOf, useKept, warn, type Fail } from '../plan/data.ts'
@@ -48,7 +48,7 @@ function look(state:KeyState|undefined,checking:boolean):Look {
   return {text:(state.validation === 'valid' ? t('look.usable') : t('look.unchecked'))+(state.storage === 'memory' ? t('look.memory') : ''),tone:state.validation === 'valid' ? 'on' : 'wait'}
 }
 function KeyCard({provider,live,state,quota}:{provider:Provider,live:Live|null,state?:KeyState,quota:Quota|null}) {
-  const info = providers()[provider], remember = useApp(s=>s.settings?.data.rememberKeys ?? true)
+  const info = providers()[provider], storage = useApp(s=>s.runtime?.keyStorage), remember = useApp(s=>s.settings?.data.rememberKeys ?? true) && storage !== 'session'
   const [key,setKey] = useState(''), [editing,edit] = useState(false), [busy,setBusy] = useState<'save'|'check'|'remove'|null>(null), [error,setError] = useState<Fail|null>(null)
   const status = look(live ? state : {registered:false,validation:'unchecked',storage:'none'},busy === 'check')
   async function check() {
@@ -85,7 +85,8 @@ function KeyCard({provider,live,state,quota}:{provider:Provider,live:Live|null,s
   return <section className="k-tile s-key" data-provider={provider} data-tone={status.tone}>
     <header><i><KeyRound/></i><div><h3>{info.name}</h3><small role="status">{status.text}</small></div></header>
     <p>{mix(h=>t('key.sentence',{what:h[0]}),info.what)}</p>
-    {state?.warning && <Say tone="warn" icon={<ShieldCheck/>} title={t('key.notKept')} meta={serverText(state.warning,state.warningDetail)}/>}
+    {/* 맥에서 메모리에만 두는 것은 정상이다. 저장에 실패했다고 알리지 않는다 */}
+    {state?.warning && !(storage === 'session' && state.storage === 'memory') && <Say tone="warn" icon={<ShieldCheck/>} title={t('key.notKept')} meta={serverText(state.warning,state.warningDetail)}/>}
     {error && <Failure error={error} onRetry={error.code === 'KEY_INVALID' ? undefined : ()=>void check()} what={info.name}/>}
     {provider === 'serpapi' && state?.registered && <QuotaMeter quota={quota}/>}
     {editing ? <Form label={t('key.formOf',{name:info.name})} onSubmit={()=>void save()} onCancel={()=>{ setKey(''); edit(false) }}>
@@ -100,10 +101,11 @@ function KeyCard({provider,live,state,quota}:{provider:Provider,live:Live|null,s
   </section>
 }
 export function Connections() {
-  const live = useLive(), [keys] = useKeys(), [quota] = useKept<Quota|null>('quota',null), remember = useApp(s=>s.settings?.data.rememberKeys ?? true)
+  const live = useLive(), [keys] = useKeys(), [quota] = useKept<Quota|null>('quota',null), remember = useApp(s=>s.settings?.data.rememberKeys ?? true), storage = useApp(s=>s.runtime?.keyStorage)
   const [failed,setFailed] = useState<Fail|null>(null), [stuck,setStuck] = useState<{to:boolean,why?:string}|null>(null), [busy,setBusy] = useState(false)
   const reread = () => { if (live) void readKeys(live).then(r=>setFailed(r.ok ? null : r.error)) }
   useEffect(reread,[live])
+  useEffect(()=>void readRuntime(),[])
   // 끄면 서버가 암호문을 지운다. 지울 수 없으면 설정 자체가 바뀌지 않으므로 실제 상태를 다시 읽고 여기서 다시 시도하게 한다.
   async function flip(rememberKeys:boolean) {
     setBusy(true); setStuck(null)
@@ -118,9 +120,10 @@ export function Connections() {
     {failed && <Failure error={failed} onRetry={reread} what={t('key.state')}/>}
     <KeyCard provider="serpapi" live={live} state={keys?.serpapi} quota={quota}/>
     <KeyCard provider="travelAlarm" live={live} state={keys?.travelAlarm} quota={null}/>
-    <section className="k-tile s-group"><Switch title={t('key.remember')} meta={t('key.rememberMeta')} checked={remember} disabled={!live || busy} onChange={yes=>void flip(yes)}/>
+    {storage !== 'dpapi' ? <section className="k-tile s-group" data-part="key-session"><h3>{t(storage ? 'key.session' : 'key.unsure')}</h3><small>{t(storage ? 'key.sessionMeta' : 'key.unsureMeta')}</small></section>
+    : <section className="k-tile s-group"><Switch title={t('key.remember')} meta={t('key.rememberMeta')} checked={remember} disabled={!live || busy} onChange={yes=>void flip(yes)}/>
       {remember && passing && <small>{t('key.passing')}</small>}
-      {stuck !== null && <Say tone="warn" icon={<ShieldCheck/>} title={stuck.to ? t('key.stuckOn') : t('key.stuckOff')} meta={stuck.why}><Pill tone="fill" state={busy ? 'busy' : 'idle'} onClick={()=>void flip(stuck.to)}>{t('key.retry')}</Pill></Say>}</section>
+      {stuck !== null && <Say tone="warn" icon={<ShieldCheck/>} title={stuck.to ? t('key.stuckOn') : t('key.stuckOff')} meta={stuck.why}><Pill tone="fill" state={busy ? 'busy' : 'idle'} onClick={()=>void flip(stuck.to)}>{t('key.retry')}</Pill></Say>}</section>}
     <p className="dim">{t('key.without')}</p>
     <section className="k-tile s-group"><h3>{t('sent.title')}</h3><dl className="s-sent">{(['place','near','page'] as const).map(k=><div key={k}><dt>{t(`sent.${k}`)}</dt><dd>{t(`sent.${k}Meta`)}</dd></div>)}</dl><small>{t('sent.meta')}</small></section>
   </>

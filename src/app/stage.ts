@@ -1,4 +1,4 @@
-// 화면이 지도에 잠깐 올리는 내용(재생, 비교, 탐색 결과). 파생된 기록·계획 핀 대신 또는 함께 보인다. 사용법은 README.md.
+// 화면이 지도에 잠깐 올리는 내용(재생, 비교, 탐색 결과). 파생된 기록·계획 핀 대신 또는 함께 보인다.
 import { useSyncExternalStore } from 'react'
 import type { MapEvent, MapPin, Projection, RoutePart, RouteProgress, Selection } from '../map/index.ts'
 import { getState, useApp } from './state.ts'

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { dataVersion } from './version.ts'
 
 const localeSchema = z.enum(['ko-KR','en-US','ja-JP','zh-CN','fr-FR','es-ES'])
 export type Locale = z.infer<typeof localeSchema>
@@ -126,7 +127,7 @@ export const settingsSchema = z.strictObject({
 })
 export const versionSchema = z.strictObject({ rev: z.int().positive(), hash: hashSchema })
 export const documentSchema = <S extends z.ZodType>(schema: S) => z.strictObject({
-  schemaVersion: z.literal(1), createdAt: instantSchema, updatedAt: instantSchema,
+  schemaVersion: z.literal(dataVersion), createdAt: instantSchema, updatedAt: instantSchema,
   rev: z.int().positive(), data: schema
 })
 export const storedSchema = <S extends z.ZodType>(schema: S) => documentSchema(schema).extend({ hash: hashSchema })
@@ -175,7 +176,7 @@ export type Settings = z.infer<typeof settingsSchema>
 export type Version = z.infer<typeof versionSchema>
 export type Draft = z.infer<typeof draftSchema>
 export type DocumentFile<T> = {
-  schemaVersion: 1, createdAt: Instant, updatedAt: Instant, rev: number, data: T
+  schemaVersion: typeof dataVersion, createdAt: Instant, updatedAt: Instant, rev: number, data: T
 }
 export type Stored<T> = DocumentFile<T> & { hash: Hash }
 export type Save<T> = { base: Version | null, data: T }

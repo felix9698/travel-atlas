@@ -5,7 +5,7 @@ import { useLayer } from './layer.ts'
 
 /** 02 Specular Command의 닫힌 모습. 누르면 onOpen. */
 export function SearchBar({label,hint,onOpen}:{label:string,hint?:string,onOpen:()=>void}) {
-  return <Glass as="button" type="button" className="search" refract={{bezel:27}} onClick={onOpen} aria-label={label} aria-keyshortcuts="Control+K">
+  return <Glass as="button" type="button" className="search" refract={{bezel:27}} onClick={onOpen} aria-label={label} aria-keyshortcuts="Control+K Meta+K">
     <span><Search aria-hidden/><em>{label}</em>{hint && <kbd>{hint}</kbd>}</span></Glass>
 }
 

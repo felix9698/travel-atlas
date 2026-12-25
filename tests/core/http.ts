@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import fs from 'node:fs/promises'
 import type { TestContext } from 'node:test'
 import { createHandler, archiveIdentity } from '../../server/api.ts'
+import { isolated } from './isolation.ts'
 import type { Trip, Photo, Version } from '../../shared/model.ts'
 
 export const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')
@@ -19,7 +20,9 @@ export function trip(photo?:Photo):Trip {
 export async function temporary() {
   const path = join(process.env.LOCALAPPDATA!,'TravelAtlas/dev/app')
   await fs.mkdir(path,{recursive:true})
-  return fs.mkdtemp(join(path,'m1-core-'))
+  const root=await fs.mkdtemp(join(path,'m1-core-'))
+  isolated(root)
+  return root
 }
 
 export async function launch(root:string) {
