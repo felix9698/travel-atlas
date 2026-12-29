@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
 import { z } from 'zod'
 import {
-  draftSchema, hashSchema, idSchema, saveSchema, settingsSchema, versionSchema
+  draftSchema, hashSchema, idSchema, localeSchema, saveSchema, settingsSchema, versionSchema
 } from '../shared/model.ts'
 import type { Kind, MessageRef, RecoveryIssue, Result, Runtime } from '../shared/api.ts'
 import { Archive, schemas } from './archive.ts'
@@ -154,8 +154,10 @@ export function localApi(roots:Roots,keys:Keys,platform:Runtime['platform']) {
     }
     if (area === 'settings' && n === 1) {
       only('GET','PUT')
-      return ok(await settings(keys,query.get('reduceMotion') === '1',
-        method === 'PUT' ? parse(saveSchema(settingsSchema),await body(req)) : undefined))
+      if (method === 'PUT') return ok(await settings(keys,false,parse(saveSchema(settingsSchema),await body(req))))
+      const locales = query.getAll('locale')
+      const locale = locales.length === 1 ? localeSchema.safeParse(locales[0]).data : undefined
+      return ok(await settings(keys,query.get('reduceMotion') === '1',undefined,locale))
     }
     if (area === 'keys') {
       if (n === 1) { only('GET'); return ok(await keys.list()) }

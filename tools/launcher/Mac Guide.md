@@ -6,15 +6,15 @@ You’ll need macOS 13.5 or later on a Mac with Apple silicon or an Intel proces
 
 1. Download `TravelAtlas-@RELEASE@-macos.zip` in full. Double-click the ZIP in Finder to extract it.
 2. Move **Travel Atlas.app** to the **Applications** folder on your Mac. Keep the app outside Dropbox. Double-click it in Applications. If macOS displays a warning, see the section below before continuing.
-3. The app starts in Korean. To switch to English, go to **Settings → General → Language** (설정 → 기본 → 언어) and select **English**.
+3. When you first open Travel Atlas, it selects the first supported language in your system preferences (Korean, English, Japanese, Simplified Chinese, French or Spanish). If none match, it uses English. It keeps that language until you change it in **Settings → General → Language**. If you’ve used Travel Atlas on this device before, your existing language stays the same.
 
 We recommend Chrome or Edge. Travel Atlas tries Chrome first, then Edge. If neither opens the app, it tries your default browser, where some features may be limited. In Safari, the glass blurs the map without bending it. If your browser can’t generate thumbnails, photos may load more slowly and map pins may show dots.
 
 ## Choose how to start
 
-- **Connect an existing archive folder** (이미 있는 기록 폴더 연결) if you already have entries, including ones from Windows. Select **Browse** (폴더 고르기) and choose the archive folder itself in Finder. If macOS asks for access, allow it only for the folder you intended to open. Check the path, entry count and last modified date, then select **Open these entries** (이 기록 열기) and **Open** (열기). If the folder looks empty, stop and check the location and sync status before creating anything.
-- **Create new** (새로 만들기) creates an archive at the location shown, normally `~/TravelAtlas/Archive`. You can change the location later under **Settings → Data → Archive folder** (설정 → 자료 → 자료 폴더).
-- **Explore the sample trips** (예시 여행 둘러보기) lets you look around without saving changes.
+- **Connect an existing archive folder** if you already have entries, including ones from Windows. Select **Browse** and choose the archive folder itself in Finder. If macOS asks for access, allow it only for the folder you intended to open. Check the path, entry count and last modified date, then select **Open these entries** and **Open**. If the folder looks empty, stop and check the location and sync status before creating anything.
+- **Create new** creates an archive at the location shown, normally `~/TravelAtlas/Archive`. You can change the location later under **Settings → Data → Archive folder**.
+- **Explore the sample trips** lets you look around without saving changes.
 
 ## Share an archive with Windows using Dropbox
 
@@ -41,6 +41,6 @@ Save your changes, close all Travel Atlas windows and wait at least 2 minutes. B
 Close all Travel Atlas windows, wait at least 2 minutes and try again. If the message persists, **continue only if you know where your archive is and have backed it up**.
 
 1. Close all Travel Atlas windows again and wait at least 2 minutes. In Finder, choose **Go → Go to Folder** and enter `~/Library/Application Support/`. Rename the settings folder `TravelAtlas` there to an unused name such as `TravelAtlas-backup` and keep it. **Leave `~/TravelAtlas` and your archive folder untouched.**
-2. Reopen the app and choose **Connect an existing archive folder** (이미 있는 기록 폴더 연결). If entries open automatically, check the path in **Settings → Data → Archive folder** (설정 → 자료 → 자료 폴더) and reconnect the original folder if necessary. Set your preferences again and reenter any keys you need.
+2. Reopen the app and choose **Connect an existing archive folder**. If entries open automatically, check the path in **Settings → Data → Archive folder** and reconnect the original folder if necessary. Set your preferences again and reenter any keys you need.
 
 To check the startup log, use **Go → Go to Folder** in Finder to open `~/Library/Logs/TravelAtlas/` and look for `launcher.log`. There may be no log if macOS blocked the app before it started.

@@ -1,5 +1,6 @@
 import './i18n/index.ts'
 import { archiveHeaders } from './window.ts'
+import { preferredLocale } from '../../shared/model.ts'
 import type { ArchiveLocation, LocationApplied, LocationCandidate, LocationSwitch, Runtime } from '../../shared/api.ts'
 import type {
   ArchiveIndex, ArchiveCheck, CheckReport, Conflict, Derivative, Documents, Draft, DraftSummary,
@@ -88,7 +89,11 @@ export const api = {
       request<Derivative>('media/' + encode(hash) + '/' + variant + '?version=' + version,'PUT',file,signal)
   },
   settings: {
-    get: () => request<Stored<Settings>>(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'settings?reduceMotion=1' : 'settings'),
+    get: () => {
+      const locale = preferredLocale(globalThis.navigator?.languages ?? [])
+      const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? '&reduceMotion=1' : ''
+      return request<Stored<Settings>>('settings?locale='+locale+motion)
+    },
     save: (input: Save<Settings>) => request<Stored<Settings>>('settings','PUT',input)
   },
   keys: {

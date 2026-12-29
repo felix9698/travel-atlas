@@ -10,7 +10,9 @@ import { syncBuiltinESMExports } from 'node:module'
 import { EventEmitter } from 'node:events'
 import { fixture, png, trip, uuid, version } from './http.ts'
 import { digest } from '../../server/io.ts'
-import { Keys } from '../../server/settings.ts'
+import { Keys, settings } from '../../server/settings.ts'
+import { preferredLocale } from '../../shared/index.ts'
+import { api as client } from '../../src/api/index.ts'
 import { languageOf, maxImageBytes, settingsSchema } from '../../shared/model.ts'
 
 function raw(origin:string,path:string,headers:Record<string,string>,method='GET',body?:Buffer) {
@@ -92,9 +94,103 @@ test('원본 식별·크기·해시·중복, 파생본 규격 및 경로 이탈 
   assert.deepEqual(await fs.readdir(outside),[])
 })
 
+test('브라우저 언어 목록에서 지역·문자를 무시하고 첫 지원 언어를 고른다',()=>{
+  for(const [tags,locale] of [
+    [['ko','en','en-US'],'ko-KR'],[['en-GB','fr-FR'],'en-US'],[['de-DE','ja'],'ja-JP'],
+    [['zh-TW','ko'],'zh-CN'],[['zh-Hant-HK'],'zh-CN'],[['FR-ca','es'],'fr-FR'],
+    [['pt-BR','es-419','ko'],'es-ES'],[['de','it-IT'],'en-US'],[[],'en-US']
+  ] as const) assert.equal(preferredLocale(tags),locale)
+})
+
+test('설정 클라이언트는 언어 목록 대신 선택한 로캘 하나와 켠 동작 줄이기만 보낸다',async t=>{
+  const {origin,local}=await fixture(t)
+  const send=globalThis.fetch, paths:string[]=[]
+  let reduce=false
+  const languages=['de-DE','zh-TW','ko']
+  const browser={navigator:{languages},matchMedia:(query:string)=>({matches:reduce && query==='(prefers-reduced-motion: reduce)'})}
+  for(const [name,value] of Object.entries(browser)){
+    const original=Object.getOwnPropertyDescriptor(globalThis,name)
+    Object.defineProperty(globalThis,name,{configurable:true,value})
+    t.after(()=>{
+      if(original) Object.defineProperty(globalThis,name,original)
+      else Reflect.deleteProperty(globalThis,name)
+    })
+  }
+  t.mock.method(globalThis,'fetch',(path:string,init:RequestInit)=>{
+    paths.push(path)
+    return send(origin+path,{...init,headers:{...init.headers,Origin:origin,'Sec-Fetch-Site':'same-origin'}})
+  })
+  const first=await client.settings.get()
+  assert.ok(first.ok)
+  assert.equal(first.data.data.locale,'zh-CN')
+  assert.equal(first.data.data.reduceMotion,false)
+  assert.equal(first.data.hash,digest(await fs.readFile(join(local,'settings.json'))))
+  languages.splice(0,languages.length,'it-IT')
+  reduce=true
+  const second=await client.settings.get()
+  assert.ok(second.ok)
+  assert.deepEqual(second.data,first.data)
+  assert.deepEqual(paths,['/api/settings?locale=zh-CN','/api/settings?locale=en-US&reduceMotion=1'])
+})
+
+test('첫 설정 GET은 언어와 동작 줄이기를 저장하고 이후 GET은 기존 파일을 유지한다',async t=>{
+  async function firstRead(query:string,locale:string){
+    const {call,local}=await fixture(t)
+    const file=join(local,'settings.json')
+    await assert.rejects(fs.stat(file),{code:'ENOENT'})
+    const first=await call('settings'+query)
+    assert.equal(first.data.locale,locale,query)
+    assert.equal(first.data.reduceMotion,false)
+    assert.equal(first.rev,1)
+    const raw=await fs.readFile(file)
+    assert.deepEqual(first,{...JSON.parse(raw.toString('utf8')),hash:digest(raw)})
+    const next=locale==='en-US'?'ko-KR':'en-US'
+    assert.deepEqual(await call('settings?locale='+next+'&reduceMotion=1'),first)
+    assert.deepEqual(await fs.readFile(file),raw)
+  }
+  for(const locale of ['ko-KR','en-US','ja-JP','zh-CN','fr-FR','es-ES']){
+    await firstRead('?locale='+locale,locale)
+  }
+  for(const query of ['','?locale=','?locale=de-DE','?locale=ko','?locale=zh-TW','?locale=fr-fr','?locale=fr-FR&locale=es-ES','?reduceMotion=0']){
+    await firstRead(query,'en-US')
+  }
+})
+
+test('서버 내부의 설정 읽기는 파일을 만들지 않고 화면의 첫 언어 선택을 막지 않는다',async t=>{
+  const {call,local}=await fixture(t)
+  const keys=new Keys(local)
+  assert.equal((await settings(keys)).data.offline,false)
+  await assert.rejects(fs.stat(join(local,'settings.json')),{code:'ENOENT'})
+  const first=await call('settings?locale=fr-FR&reduceMotion=1')
+  assert.equal(first.data.locale,'fr-FR')
+  assert.equal(first.data.reduceMotion,true)
+  assert.equal(first.hash,digest(await fs.readFile(join(local,'settings.json'))))
+  assert.deepEqual(await settings(keys),first)
+})
+
+test('설정의 첫 수정은 GET으로 생성한 파일의 버전을 확인하고 오래된 판을 거절한다',async t=>{
+  const {call,local}=await fixture(t)
+  const ko=await call('settings?locale=ko-KR')
+  const en=await call('settings?locale=en-US')
+  assert.deepEqual(en,ko)
+  const save={base:version(ko),data:{...ko.data,theme:'light'}}
+  for(const base of [{...save.base,rev:99},{...save.base,hash:digest('invalid')}]){
+    assert.equal((await call('settings','PUT',{...save,base},409)).code,'REV_CONFLICT')
+  }
+  assert.equal(ko.hash,digest(await fs.readFile(join(local,'settings.json'))))
+  const saved=await call('settings','PUT',save)
+  assert.equal(saved.rev,2)
+  const raw=await fs.readFile(join(local,'settings.json'))
+  assert.equal(saved.hash,digest(raw))
+  assert.equal(saved.data.locale,'ko-KR')
+  assert.equal((await call('settings','PUT',{base:version(en),data:en.data},409)).code,'REV_CONFLICT')
+  assert.deepEqual(await call('settings?locale=en-US&reduceMotion=1'),saved)
+  assert.deepEqual(await fs.readFile(join(local,'settings.json')),raw)
+})
+
 test('설정의 기본값과 버전 충돌, 희망·목표 저장과 삭제',async t=>{
   const {call}=await fixture(t)
-  const first=await call('settings?reduceMotion=1')
+  const first=await call('settings?locale=ko-KR&reduceMotion=1')
   assert.deepEqual(first.data,{homeAirport:'ICN',currency:'KRW',passportCountry:'KR',locale:'ko-KR',glassTransparency:80,projection:'mercator',
     reduceMotion:true,offline:false,autoHistoryWeather:false,rememberKeys:true,theme:'dark'})
   const settings={base:version(first),data:{...first.data,offline:true}}
@@ -120,7 +216,7 @@ test('기존 설정은 누락된 언어·투명도만 보완하고 원본 바이
   const old={...meta,rev:7,data:legacy}
   const raw=JSON.stringify(old)+'\r\n'
   await fs.writeFile(file,raw)
-  const got=await call('settings')
+  const got=await call('settings?locale=en-US')
   assert.deepEqual(got,{...old,hash:digest(raw),data:{...legacy,locale:'ko-KR',glassTransparency:80}})
   assert.equal(await fs.readFile(file,'utf8'),raw)
   const data={...got.data,locale:'fr-FR',glassTransparency:0}

@@ -1,13 +1,21 @@
 import { z } from 'zod'
 import { dataVersion } from './version.ts'
 
-const localeSchema = z.enum(['ko-KR','en-US','ja-JP','zh-CN','fr-FR','es-ES'])
+export const localeSchema = z.enum(['ko-KR','en-US','ja-JP','zh-CN','fr-FR','es-ES'])
 export type Locale = z.infer<typeof localeSchema>
 const languages = {
   'ko-KR':'ko', 'en-US':'en', 'ja-JP':'ja', 'zh-CN':'zh', 'fr-FR':'fr', 'es-ES':'es'
 } as const satisfies Record<Locale,string>
 export type Language = typeof languages[Locale]
 export function languageOf(locale: Locale): Language { return languages[locale] }
+export function preferredLocale(languages: readonly string[]): Locale {
+  for (const tag of languages) {
+    const primary = tag.split('-',1)[0].toLowerCase()
+    const match = localeSchema.options.find(locale => languageOf(locale) === primary)
+    if (match) return match
+  }
+  return 'en-US'
+}
 
 export const idSchema = z.uuid()
 export const hashSchema = z.string().regex(/^[0-9a-f]{64}$/)

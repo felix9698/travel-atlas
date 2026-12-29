@@ -291,7 +291,7 @@ test('복사 뒤 대상의 바이트가 바뀌면 검증 실패, 위치 파일 �
 
 test('이전 폴더판 설정 한 곳만 있고 위치 파일을 읽지 못하면 연결을 막고 원본 복구 뒤 다시 연다',async t=>{
   const root=await temporary(),a=await start(t,root),path=join(root,'원래 자료')
-  const settings=await a.call('settings')
+  const settings=await a.call('settings?locale=ko-KR&reduceMotion=1')
   await a.apply(path,'empty')
   const data=trip()
   await a.call('trips/'+data.id,'PUT',{base:null,data},201)

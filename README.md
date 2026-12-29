@@ -236,7 +236,7 @@ The app isn’t signed or notarized, so macOS may block it the first time. If it
 
 #### First screen
 
-The app starts in Korean; to change that, click the gear (**설정**) and pick your language under **기본 → 언어**. Then choose where to begin:
+The first time you open it, the app picks the first of its six languages in your system preferences, or English if none match. It keeps that language until you change it: click the gear and go to **Settings → General → Language**. If you’ve used the app on this computer before, your language stays the same. Then choose where to begin:
 
 - **Explore the sample trips** to look around. Those are the trips in the pictures above, and nothing you do there is saved.
 - **Create new** to start your own archive. It goes in `TravelAtlas\Archive` inside your Windows user folder, or `TravelAtlas/Archive` inside your home folder on a Mac.

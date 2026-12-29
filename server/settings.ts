@@ -1,15 +1,15 @@
 import { spawn } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { join } from 'node:path'
-import { documentSchema, settingsSchema, type Save, type Settings } from '../shared/model.ts'
+import { documentSchema, settingsSchema, type Locale, type Save, type Settings } from '../shared/model.ts'
 import type { KeyInput, KeyState, Provider, Runtime } from '../shared/api.ts'
 import { dataVersion } from '../shared/version.ts'
 import { atomic, checkBase, digest, dir, directory, invalid, parseJson, read, regular, retry, serial } from './io.ts'
 
 const settingsFile = documentSchema(settingsSchema)
-const defaults: Settings = {
-  homeAirport:'ICN',currency:'KRW',passportCountry:'KR',locale:'ko-KR',glassTransparency:80,projection:'mercator',
-  reduceMotion:false,offline:false,autoHistoryWeather:false,rememberKeys:true,theme:'dark'
+const defaults: Omit<Settings,'locale'|'reduceMotion'> = {
+  homeAirport:'ICN',currency:'KRW',passportCountry:'KR',glassTransparency:80,projection:'mercator',
+  offline:false,autoHistoryWeather:false,rememberKeys:true,theme:'dark'
 }
 async function readSettings(local:string) {
   const raw = await read(join(local,'settings.json'))
@@ -20,7 +20,7 @@ async function readSettings(local:string) {
 }
 // Settings and key registration share the same queue so an older window cannot
 // persist a key between unlinking the ciphertext and committing rememberKeys=false.
-export function settings(keys:Keys,reduceMotion?:boolean,input?:Save<Settings>) {
+export function settings(keys:Keys,reduceMotion?:boolean,input?:Save<Settings>,locale:Locale='en-US') {
   return serial(keys.local,async () => {
     const current = await readSettings(keys.local)
     if (input) checkBase(current,input.base)
@@ -29,10 +29,10 @@ export function settings(keys:Keys,reduceMotion?:boolean,input?:Save<Settings>) 
     const now = new Date().toISOString()
     const doc = settingsFile.parse({
       schemaVersion:dataVersion,rev:(current?.rev ?? 0)+1,createdAt:current?.createdAt ?? now,updatedAt:now,
-      data:{...(input?.data ?? {...defaults,reduceMotion:reduceMotion??defaults.reduceMotion}),...(session?{rememberKeys:false}:{})}
+      data:{...(input?.data ?? {...defaults,locale,reduceMotion:reduceMotion??false}),...(session?{rememberKeys:false}:{})}
     })
     const bytes = JSON.stringify(doc,null,2)
-    // Only an explicit settings read knows the browser's reduced-motion preference.
+    // A settings GET always passes a boolean. Internal reads omit it and never initialize the file.
     if (input || reduceMotion!==undefined) await atomic(join(keys.local,'settings.json'),bytes,
       doc.data.rememberKeys ? undefined : ()=>keys.forgetSaved())
     return {...doc,hash:digest(bytes)}

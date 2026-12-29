@@ -3,6 +3,7 @@ import { languageOf, type Language, type Locale } from '../../shared/index.ts'
 import { getLocale, prepareWords, showLocale } from '../i18n/index.ts'
 import { prepareMapLanguage } from '../map/language.ts'
 import { demoArchive } from './demo.ts'
+import { markLanguage, systemLocale } from './early.ts'
 import { t } from './i18n/index.ts'
 import { getState, readRuntime, saveSettings, savedSettings, set, settingsRead, subscribe, type State } from './state.ts'
 
@@ -12,21 +13,22 @@ const demo = () => getState().view.mode === 'demo'
 /** 전환 전에 함께 기다리는 것. 자료를 캐시에 올리기만 하고 화면을 바꾸지 않는다. */
 const preparers:((language:Language)=>Promise<unknown>)[] = [prepareWords,prepareMapLanguage]
 const prepare = (locale:Locale) => Promise.all(preparers.map(fn=>fn(languageOf(locale))))
-const wanted = ():Locale => (demo() ? getState().demo.locale : undefined) ?? savedSettings()?.locale ?? 'ko-KR'
-/** 마지막 선택만 이긴다. goal은 이미 따라갔거나 실패해 다시 시도하지 않을 값 */
-let turn = 0, choosing = false, goal:Locale = getLocale(), going:Promise<void> = Promise.resolve()
+const wanted = ():Locale => (demo() ? getState().demo.locale : undefined) ?? savedSettings()?.locale ?? systemLocale
+/** 마지막 선택만 이긴다. goal은 이미 따라갔거나 실패해 다시 시도하지 않을 값. 처음에는 비어 있어 한국어도 show()를 거친다 */
+let turn = 0, choosing = false, shown = false, goal:Locale|undefined, going:Promise<void> = Promise.resolve()
 const failed = () => set({notice:{id:'language',tone:'warn',title:()=>t('language.failed')}})
 /** 언어가 맞춰졌으면 앞의 실패 안내를 치운다. 다른 안내는 그대로 둔다. */
 const passed = () => { if (getState().notice?.id === 'language') set({notice:null}) }
 function show(locale:Locale) {
   // 고르기에 실패한 뒤에도 지금 언어로 다시 맞추러 온다. 그때는 성공이 아니므로 정말 바뀔 때만 치운다.
   const moved = locale !== getLocale()
+  shown = true
   showLocale(locale)
   if (moved) passed()
   // 데모의 지어낸 글도 같은 순간에 바뀐다. ID가 같아 고른 핀과 열린 화면은 그대로다.
   const data = demo() && getState().data && demoArchive()
   if (data) set({data})
-  document.documentElement.lang = locale === 'zh-CN' ? locale : languageOf(locale)
+  markLanguage(locale)
   document.title = t('app.title')
 }
 /** 확정된 언어로 맞춘다. 다른 창에서 바꾼 설정, 데모를 나갈 때, 시작할 때도 이 길이다. */
@@ -83,14 +85,19 @@ export async function saveGlass(value:number):Promise<boolean> {
 /** Esc, pointercancel, 화면을 닫을 때. 마지막 확정값으로 되돌린다. */
 export function cancelGlass() { held = false; paint(glassOf(getState())) }
 
-/** 첫 화면 앞에서 한 번. 저장된 언어를 준비해 한국어가 먼저 비치지 않게 한다. 설정이 늦거나 없으면 한국어로 연다. */
-export function ready() {
-  subscribe(()=>{
+const within = (ms:number,job:Promise<unknown>) => Promise.race([job,new Promise<void>(done=>setTimeout(done,ms))])
+/** 첫 화면 앞에서 한 번. 언어가 정해지고 그 사전이 준비된 뒤에 그려 다른 언어가 먼저 비치지 않게 한다. */
+export async function ready() {
+  const follows = () => {
     void follow()
     if (mode !== getState().view.mode) { mode = getState().view.mode; held = false }
     if (!held) paint(glassOf(getState()))
-  })
-  paint(glassOf(getState()))
-  // ponytail: 1.5초가 지나면 한국어로 먼저 열고, 준비되는 대로 바꾼다
-  return Promise.race([Promise.all([settingsRead().then(follow),readRuntime()]),new Promise<void>(done=>setTimeout(done,1500))])
+  }
+  // ponytail: 설정이 4초 넘게 늦으면 시스템 언어로 먼저 열고, 읽히는 대로 저장된 언어로 바꾼다
+  await Promise.allSettled([within(4000,settingsRead()),within(1500,readRuntime())])
+  subscribe(follows)
+  follows()
+  // 사전을 읽지 못했거나 8초 안에 오지 않으면 번들에 든 한국어로 연다. 제목과 lang도 화면을 따른다
+  for (let seen:Promise<void>|undefined; seen !== going;) await within(8000,seen = going) // 기다리는 사이 설정이 와서 언어가 바뀌었으면 그 언어까지
+  if (!shown) show(getLocale())
 }

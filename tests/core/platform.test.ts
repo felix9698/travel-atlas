@@ -114,9 +114,13 @@ test('Mac 선택 창 취소와 실패 구분, POSIX 전체 경로와 NFC 비교,
 
 test('세션 키는 기억 요청도 메모리만 사용하며 기존 암호문을 읽거나 지우지 않는다',async()=>{
   const root=await temporary(),keys=new Keys(root,mac.keyStorage)
-  const initial=await settings(keys,false)
+  const initial=await settings(keys,false,undefined,'ja-JP')
+  assert.equal(initial.data.locale,'ja-JP')
+  assert.equal(initial.hash,digest(await fs.readFile(join(root,'settings.json'))))
+  assert.deepEqual(await settings(keys,true,undefined,'en-US'),initial)
   assert.equal(initial.data.rememberKeys,false)
   const changed=await settings(keys,false,{base:version(initial),data:{...initial.data,rememberKeys:true}})
+  assert.equal((await settings(keys,false,undefined,'en-US')).data.locale,'ja-JP')
   assert.equal(changed.data.rememberKeys,false)
   const secret=uuid()
   assert.deepEqual(await keys.update('serpapi',{key:secret,remember:true}),{registered:true,storage:'memory',validation:'unchecked'})
