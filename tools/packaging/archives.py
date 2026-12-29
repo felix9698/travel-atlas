@@ -217,21 +217,16 @@ def package(stage, cache, version, release, build):
     mac[CONTENTS+"Info.plist"] = plist(release)
     p = plistlib.loads(mac[CONTENTS+"Info.plist"])
     require(MAC+p["CFBundleExecutable"] in mac and RES+p["CFBundleIconFile"] in mac, "bundle references")
-    for suffix, warning in [(".md", "Untested Mac preview"), (".ko.md", "미검증 시험판")]:
-        for name in ("Windows Guide", "Mac First Run", "Mac Quick Start"):
+    for name, files, folder in [("Windows Guide", windows, TITLE+"/"), ("Mac Guide", mac, "")]:
+        for suffix in (".md", ".ko.md"):
             guide = name + suffix
             text = regular(base/guide).decode().replace("@RELEASE@", release)
             require(release in text.splitlines()[0], "guide version")
-            if name == "Windows Guide":
-                windows[TITLE+"/"+guide] = text.encode()
-            else:
-                require(warning in text.splitlines()[0], "Mac warning")
-                mac[guide] = text.encode()
-            if name != "Mac Quick Start":
-                (out/guide).write_bytes(text.encode())
+            files[folder+guide] = text.encode()
+            (out/guide).write_bytes(files[folder+guide])
     for tag, files, root, suffix, executables in [
         ("Windows", windows, TITLE+"/", "windows-x64", set()),
-        ("Mac", mac, RES, "macos-test", {MAC+"launch", MAC+"node-arm64", MAC+"node-x64"})]:
+        ("Mac", mac, RES, "macos", {MAC+"launch", MAC+"node-arm64", MAC+"node-x64"})]:
         for name, data in dist.items():
             files[root+"dist/"+name] = data
         rows = {k:dict(bytes=len(v),sha256=sha(v)) for k,v in sorted(files.items())}

@@ -110,12 +110,12 @@ fs.writeFileSync(cs,read(join(pre,'Windows.cs')).replaceAll('@RELEASE@',release)
 run(csc,['/nologo','/codepage:65001','/optimize+','/target:winexe','/platform:x64','/reference:System.Windows.Forms.dll',
   '/win32icon:assets/icon/app.ico','/out:'+join(stage,'launcher.exe'),cs])
 run(python,[...pyArgs,'tools/packaging/archives.py',stage,cache,version,release,id])
-const zipNames=['macos-test','windows-x64'].map(os=>'TravelAtlas-'+release+'-'+os+'.zip')
+const zipNames=['macos','windows-x64'].map(os=>'TravelAtlas-'+release+'-'+os+'.zip')
 const sums=[]
 for(const file of zipNames) sums.push(await sha(join(out,file))+'  '+file)
 fs.writeFileSync(join(out,'SHA256SUMS.txt'),sums.join('\n')+'\n',{flag:'wx'})
 console.log(sums.join('\n'))
-const allow=[...zipNames,'Windows Guide.md','Windows Guide.ko.md','Mac First Run.md','Mac First Run.ko.md','SHA256SUMS.txt'].sort()
+const allow=[...zipNames,'Windows Guide.md','Windows Guide.ko.md','Mac Guide.md','Mac Guide.ko.md','SHA256SUMS.txt'].sort()
 assert.deepEqual(fs.readdirSync(out).sort(),allow)
 if(!flag){
   assert.equal(snapshot(false),source,'Product or packaging source changed. Recheck and rerun.')

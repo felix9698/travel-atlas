@@ -4,7 +4,7 @@
 <b>English</b> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a> &nbsp;·&nbsp; <a href="#start">Get started</a> &nbsp;·&nbsp; <a href="#privacy">Data and privacy</a>
 </p>
 
-A travel journal that opens as a map. Drop in a photo, write one line about the day, and the country lights up. Come back in ten years and walk the same streets again. It runs on your PC, and everything you write stays in a folder you choose.
+A travel journal that opens as a map. Drop in a photo, write one line about the day, and the country lights up. Come back in ten years and walk the same streets again. It runs on your own computer, Windows or Mac, and everything you write stays in a folder you choose.
 
 <p align="center"><a href="docs/media/ad.mp4"><img src="docs/media/ad-preview.webp" width="100%" alt="Moving preview of the 36-second film Time travel."></a></p>
 
@@ -28,7 +28,7 @@ Places you’ve been glow in the color of the year you went. Pins carry your pho
 
 <p align="center"><img src="docs/media/globe.webp" width="100%" alt="The map becomes a globe, spins, and shows day and night"></p>
 
-**From the whole planet to one lane.** Press <kbd>Ctrl</kbd> <kbd>K</kbd>, type a place, a tag, a date or a few words you wrote, and the map flies there.
+**From the whole planet to one lane.** Press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac), type a place, a tag, a date or a few words you wrote, and the map flies there.
 
 <p align="center"><img src="docs/media/search.webp" width="100%" alt="Searching for Gion flies the map to Kyoto and opens the entry"></p>
 
@@ -192,7 +192,7 @@ No account, no subscription, no server somewhere else. Your entries are files in
 </td>
 <td width="50%">
 
-**Two PCs, one journal.** Keep the archive folder in Dropbox or on a NAS and connect it on another Windows PC. The app itself stays outside the synced folder on each PC. In Dropbox, make the whole archive folder available offline. Use one PC at a time and let syncing finish first.
+**Two computers, one journal.** Keep the archive folder in Dropbox or on a NAS and connect it on another Windows PC or Mac. The app itself stays outside the synced folder on each one. In Dropbox, make the whole archive folder available offline. Use one computer at a time and let syncing finish first.
 
 **Nothing vanishes by accident.** A deleted trip waits in the trash. Delete one entry from a trip and you can undo it right away or bring back an earlier version of that trip.
 
@@ -214,24 +214,37 @@ No account, no subscription, no server somewhere else. Your entries are files in
 
 ### Download and run (recommended)
 
-You need **64-bit Windows 10 or 11** and **Microsoft Edge**. Node.js comes with the app, so there’s nothing else to install.
+Get the ZIP for your computer from the **[latest release](https://github.com/felix9698/travel-atlas/releases/latest)**. Node.js comes with the app. Run the app from a folder that is **not** synced by Dropbox, OneDrive or the like.
 
-1. Download `TravelAtlas-…-windows-x64.zip` from the **[latest release](https://github.com/felix9698/travel-atlas/releases/latest)**.
-2. Unzip all of it to a folder on your PC that is **not** synced by Dropbox, OneDrive or the like. Don’t run it from inside the ZIP.
-3. Open the **Travel Atlas** folder and double-click **Travel Atlas.exe**. The atlas opens in its own window.
-4. The app starts in Korean; to change that, click the gear (**설정**) and pick your language under **기본 → 언어**.
-5. On the first screen, choose where to begin:
-   - **Explore the sample trips** to look around. Those are the trips in the pictures above, and nothing you do there is saved.
-   - **Create new** to start your own archive. It goes in `TravelAtlas\Archive` inside your Windows user folder.
-   - **Connect an existing archive folder** if you already have one, or want to keep it in a folder of your choice, such as one in Dropbox.
+#### Windows
+
+You need **64-bit Windows 10 or 11** and **Microsoft Edge**.
+
+1. Download `TravelAtlas-…-windows-x64.zip` and unzip all of it. Don’t run it from inside the ZIP.
+2. Open the **Travel Atlas** folder and double-click **Travel Atlas.exe**. The atlas opens in its own window.
 
 The app isn’t code-signed, so Windows may show “Windows protected your PC” the first time. If you downloaded it from the page above, choose **More info → Run anyway**. To check the file first, run `Get-FileHash` on the ZIP in PowerShell and compare the result with the SHA-256 on the release page.
 
-To update, back up your archive folder, close every Travel Atlas window and wait two minutes. Then unzip the new version to a different folder and run it from there. Your entries and settings carry over.
+#### Mac
 
-There is a test build for macOS, but it hasn’t been tried on a real Mac yet, so it isn’t offered for download.
+You need **macOS 13.5 or later**. The download covers both Apple silicon and Intel. **Chrome** or **Edge** is recommended: the app tries to open its own window in Chrome first, then Edge. If neither opens, it tries your default browser, where some features may be limited.
+
+1. Download `TravelAtlas-…-macos.zip` and unzip it.
+2. Move **Travel Atlas.app** to your Mac’s **Applications** folder and open it.
+
+The app isn’t signed or notarized, so macOS may block it the first time. If it only says it can’t verify the developer and you downloaded the app from the page above, go to **System Settings → Privacy & Security** and choose **Open Anyway**. If it says the app is damaged or dangerous, stop there. To check the file first, run `shasum -a 256` on the ZIP in Terminal and compare the result with the SHA-256 on the release page.
+
+#### First screen
+
+The app starts in Korean; to change that, click the gear (**설정**) and pick your language under **기본 → 언어**. Then choose where to begin:
+
+- **Explore the sample trips** to look around. Those are the trips in the pictures above, and nothing you do there is saved.
+- **Create new** to start your own archive. It goes in `TravelAtlas\Archive` inside your Windows user folder, or `TravelAtlas/Archive` inside your home folder on a Mac.
+- **Connect an existing archive folder** if you already have one, or want to keep it in a folder of your choice, such as one in Dropbox. macOS may ask you to allow access to that folder.
 
 To search fares, open **Settings → Connections** and add your own SerpApi key. The free plan allows 250 searches a month as of December 2026.
+
+To update, back up your archive folder, close every Travel Atlas window and wait two minutes. Then unzip the new version to a different folder and run it from there. On a Mac, replace **Travel Atlas.app** in **Applications** with the new one instead. Your entries and settings carry over.
 
 ### Build it yourself
 
@@ -260,7 +273,7 @@ To move to the downloaded version later, close every Travel Atlas window and wai
 </picture>
 </h2>
 
-Your text and photos are never uploaded by the app. Apart from links you open yourself, this is what leaves your PC:
+Your text and photos are never uploaded by the app. Apart from links you open yourself, this is what leaves your computer:
 
 | When | What is sent | To |
 |:--|:--|:--|
@@ -269,7 +282,7 @@ Your text and photos are never uploaded by the app. Apart from links you open yo
 | You add the day’s weather to an entry, or turn on adding it automatically | The entry’s date and coordinates, and its time zone if known | Open-Meteo |
 | You save or check a key, or search with it | Your key, and the search criteria or country | SerpApi, Korea’s public data portal |
 
-**Offline** in Settings turns all of it off. The world map and your entries keep working. Keys are stored encrypted and locked to your Windows account, only on that PC, never in the archive folder, so add them again on each PC. Turn off **Remember on this PC** and they last only until the app closes. If you put that folder in Dropbox or on a NAS, that service holds a copy too.
+**Offline** in Settings turns all of it off. The world map and your entries keep working. Keys never go in the archive folder, so add them on each computer. Windows stores them encrypted and locked to your account on that PC; turn off **Remember on this PC** and they last only until the app shuts down. On a Mac they are never saved, so add them again after the app shuts down. If you put that folder in Dropbox or on a NAS, that service holds a copy too.
 
 <a name="credits"></a>
 <h2>
@@ -306,6 +319,6 @@ Full notices are in [THIRD-PARTY-NOTICE.txt](assets/ui/THIRD-PARTY-NOTICE.txt), 
 <details>
 <summary>For the curious: what’s inside</summary>
 
-React and TypeScript drawn over MapLibre, with a small Node.js server that listens only on your own PC. `src` is the interface, `server` reads and writes the archive folder, `shared` holds the data format, and `npm test` runs the checks.
+React and TypeScript drawn over MapLibre, with a small Node.js server that listens only on your own computer. `src` is the interface, `server` reads and writes the archive folder, `shared` holds the data format, and `npm test` runs the checks.
 
 </details>
